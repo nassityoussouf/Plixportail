@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plix Portail — École HA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand">
+        <span class="brand-mark">P</span>
+        <div class="brand-text">
+          <div class="brand-title">Plix Portail</div>
+          <div class="brand-sub" id="school-name">École HA</div>
+        </div>
+      </div>
+
+      <div class="nav-group-label">Espace élève</div>
+      <nav class="nav" id="main-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span>Vue d’ensemble</span>
+        </button>
+        <button class="nav-item" data-view="schedule">
+          <span>Agenda & Horaire</span>
+        </button>
+        <button class="nav-item" data-view="assignments">
+          <span>Devoirs & Travaux</span>
+          <span class="nav-count" id="count-todo">0</span>
+        </button>
+        <button class="nav-item" data-view="resources">
+          <span>Contenus de cours</span>
+        </button>
+        <button class="nav-item" data-view="grades">
+          <span>Résultats & Bulletin</span>
+        </button>
+        <button class="nav-item" data-view="messages">
+          <span>Messagerie</span>
+          <span class="nav-count" id="count-unread">0</span>
+        </button>
+        <button class="nav-item" data-view="notes">
+          <span>Notes personnelles</span>
+        </button>
+        <button class="nav-item" data-view="attendance">
+          <span>Assiduité</span>
+        </button>
+        <button class="nav-item" data-view="announcements">
+          <span>Communiqués</span>
+        </button>
+      </nav>
+
+      <div class="profile-box">
+        <div class="profile-initials">CT</div>
+        <div class="profile-meta">
+          <div class="profile-name" id="student-name">Camille Tremblay</div>
+          <div class="profile-grade" id="student-grade">Sec. 4 — Gr. 402</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="header">
+        <div>
+          <div class="eyebrow" id="term-label">Étape 2 · 2026–2027</div>
+          <h1 id="page-title">Vue d’ensemble</h1>
+        </div>
+        <div class="header-actions">
+          <div class="search-wrap">
+            <input id="global-search" type="search" placeholder="Rechercher un devoir, cours, message..." />
+          </div>
+          <span class="status-dot" title="Serveur local synchronisé">En ligne</span>
+        </div>
+      </header>
+
+      <section id="view-root" class="view-root"></section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
