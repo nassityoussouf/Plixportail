@@ -4,6 +4,9 @@
   "description": "Portail scolaire Élève - École HA (HTML/CSS/JS + Backend Node/Express)",
   "main": "server.js",
   "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js && node --check public/app.js",
+    "lint": "node --check server.js && node --check public/app.js",
     "start": "node server.js"
   },
   "dependencies": {

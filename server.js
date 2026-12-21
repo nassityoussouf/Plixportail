@@ -281,6 +281,6 @@ app.delete('/api/notes/:id', (req, res) => {
   res.json({ ok: true });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Plix Portail (École HA) → http://localhost:${PORT}`);
 });
