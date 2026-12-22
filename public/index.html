@@ -10,9 +10,20 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Transition dansante avec la mascotte Plix -->
-  <div id="mascot-splash" class="mascot-splash" aria-live="polite" hidden>
+  <!-- Écran blanc de chargement animé avec la mascotte Plix -->
+  <div id="mascot-splash" class="mascot-splash" role="status" aria-live="polite" hidden>
     <div class="mascot-stage">
+      <div class="mascot-brand-chip" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="22" height="22">
+          <rect x="6" y="9" width="28" height="26" rx="8" fill="#1B365D" />
+          <rect x="11" y="13" width="19" height="19" rx="5" fill="#F8FAFC" />
+          <rect x="10" y="27" width="21" height="3" rx="1.5" fill="#C84B31" />
+          <circle cx="17" cy="20" r="1.8" fill="#132743" />
+          <circle cx="24" cy="20" r="1.8" fill="#132743" />
+          <polygon points="20,3 32,8 20,12 8,8" fill="#132743" />
+        </svg>
+        <span>Plix · École HA</span>
+      </div>
       <div class="mascot-wrap">
         <svg class="plix-mascot" viewBox="0 0 180 180" width="156" height="156" aria-hidden="true">
           <!-- Notes de musique simples -->
@@ -76,8 +87,11 @@
           </g>
         </svg>
       </div>
-      <div class="mascot-greeting" id="mascot-greeting">Bienvenue sur Plix</div>
-      <div class="mascot-sub" id="mascot-sub">École HA · Ouverture de votre espace</div>
+      <div class="mascot-greeting" id="mascot-greeting">Chargement en cours…</div>
+      <div class="mascot-sub" id="mascot-sub">École HA · Préparation de votre espace</div>
+      <div class="mascot-progress" aria-hidden="true">
+        <div class="mascot-progress-bar"></div>
+      </div>
     </div>
   </div>
 
@@ -168,7 +182,10 @@
             <label for="reg-password">Mot de passe</label>
             <input id="reg-password" name="password" type="password" minlength="6" placeholder="Minimum 6 caractères" required />
           </div>
-          <button type="submit" class="btn btn-lg btn-block">Créer mon compte</button>
+          <div class="auth-inline-actions">
+            <button type="button" class="btn btn-outline" id="cancel-register">← Retour</button>
+            <button type="submit" class="btn btn-lg" style="flex:1; justify-content:center;">Créer mon compte</button>
+          </div>
         </form>
 
         <form id="setup-director-form" class="auth-form" hidden>
@@ -183,7 +200,10 @@
             <label for="dir-pw-confirm">Confirmation</label>
             <input id="dir-pw-confirm" name="confirm" type="password" minlength="6" placeholder="Retapez le mot de passe" required />
           </div>
-          <button type="submit" class="btn btn-lg btn-block">Activer le compte direction</button>
+          <div class="auth-inline-actions">
+            <button type="button" class="btn btn-outline" id="cancel-setup-director">← Retour</button>
+            <button type="submit" class="btn btn-lg" style="flex:1; justify-content:center;">Activer</button>
+          </div>
         </form>
 
         <form id="setup-student-form" class="auth-form" hidden>
@@ -196,8 +216,8 @@
             <input id="stu-pw" name="password" type="password" minlength="6" placeholder="Minimum 6 caractères" required />
           </div>
           <div class="auth-inline-actions">
-            <button type="button" class="btn btn-outline" id="cancel-setup-student">Retour</button>
-            <button type="submit" class="btn btn-lg" style="flex:1; justify-content:center;">Activer</button>
+            <button type="button" class="btn btn-outline" id="cancel-setup-student">← Retour</button>
+            <button type="submit" class="btn btn-lg" id="setup-stu-submit" style="flex:1; justify-content:center;">Activer</button>
           </div>
         </form>
 
@@ -237,13 +257,14 @@
       <nav class="nav" id="main-nav"></nav>
 
       <div class="rail-footer">
-        <div class="profile-box">
+        <button type="button" class="profile-box profile-box-btn" id="open-profile-btn" title="Ouvrir mon profil">
           <div class="profile-initials" id="user-initials">HA</div>
+          <img id="user-avatar-img" class="profile-avatar-img" alt="Photo de profil" hidden />
           <div class="profile-meta">
             <div class="profile-name" id="user-name">Utilisateur</div>
             <div class="profile-grade" id="user-meta">École HA</div>
           </div>
-        </div>
+        </button>
         <div class="rail-footer-actions">
           <button type="button" id="change-own-pw-btn" class="rail-secondary-btn">Mon mot de passe</button>
           <button type="button" id="logout-btn" class="logout-btn">Se déconnecter</button>
@@ -254,8 +275,13 @@
     <main class="main-col">
       <header class="topbar">
         <div class="topbar-left">
-          <div class="eyebrow" id="term-label">Étape 2 · 2026–2027</div>
-          <h1 id="page-title">Vue d’ensemble</h1>
+          <div class="topbar-title-row">
+            <button type="button" id="topbar-back-btn" class="btn btn-outline topbar-back-btn no-print" hidden>← Retour</button>
+            <div>
+              <div class="eyebrow" id="term-label">Étape 2 · 2026–2027</div>
+              <h1 id="page-title">Vue d’ensemble</h1>
+            </div>
+          </div>
         </div>
         <div class="header-actions">
           <div id="director-student-picker" class="student-picker-wrap" hidden>
@@ -305,6 +331,73 @@
         <div class="modal-actions">
           <button type="button" class="btn btn-outline" id="pw-modal-cancel">Annuler</button>
           <button type="submit" class="btn" id="pw-modal-submit">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale édition dossier MEQ élève / enseignant (Direction) -->
+  <div id="dossier-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dossier-modal-title" hidden>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Dossier officiel · MEQ</div>
+          <h2 id="dossier-modal-title">Modifier le dossier</h2>
+        </div>
+        <button type="button" class="modal-close" id="dossier-modal-close" aria-label="Fermer">×</button>
+      </div>
+      <div id="dossier-modal-alert" class="auth-alert" role="alert" hidden></div>
+      <form id="dossier-modal-form" class="auth-form">
+        <input type="hidden" name="userId" id="dossier-user-id" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="dossier-name">Nom complet</label>
+            <input id="dossier-name" name="name" required />
+          </div>
+          <div class="field">
+            <label for="dossier-perm">Code permanent (MEQ)</label>
+            <input id="dossier-perm" name="permanentCode" placeholder="Ex. TREM12345601" maxlength="20" />
+          </div>
+          <div class="field">
+            <label for="dossier-birth">Date de naissance</label>
+            <input id="dossier-birth" name="birthDate" type="date" />
+          </div>
+          <div class="field">
+            <label for="dossier-grade">Groupe / Classe</label>
+            <input id="dossier-grade" name="grade" placeholder="Secondaire 4 — Groupe 401" />
+          </div>
+          <div class="field">
+            <label for="dossier-room">Local titulaire</label>
+            <input id="dossier-room" name="homeroom" placeholder="Local 204" />
+          </div>
+          <div class="field">
+            <label for="dossier-tutor">Tuteur / Titulaire</label>
+            <input id="dossier-tutor" name="tutor" placeholder="M. Marc Gagnon" />
+          </div>
+          <div class="field">
+            <label for="dossier-phone">Téléphone</label>
+            <input id="dossier-phone" name="phone" placeholder="514-555-0100" />
+          </div>
+          <div class="field">
+            <label for="dossier-guardian-name">Parent / Répondant</label>
+            <input id="dossier-guardian-name" name="guardianName" />
+          </div>
+          <div class="field">
+            <label for="dossier-guardian-phone">Tél. du parent</label>
+            <input id="dossier-guardian-phone" name="guardianPhone" />
+          </div>
+          <div class="field">
+            <label for="dossier-guardian-email">Courriel du parent</label>
+            <input id="dossier-guardian-email" name="guardianEmail" type="email" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="dossier-emergency">Contact d’urgence</label>
+          <input id="dossier-emergency" name="emergencyContact" placeholder="Nom et numéro de téléphone d’urgence" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="dossier-modal-cancel">Annuler</button>
+          <button type="submit" class="btn">Enregistrer le dossier</button>
         </div>
       </form>
     </div>

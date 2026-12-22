@@ -49,6 +49,13 @@ function cleanStr(val, max = 500) {
   return String(val ?? '').trim().slice(0, max);
 }
 
+function cleanSafeUrl(val, max = 300) {
+  const s = cleanStr(val, max);
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+
 function cleanNum(val, min = 0, max = 100, fallback = 0) {
   const n = Number(val);
   if (!Number.isFinite(n)) return fallback;
@@ -1030,7 +1037,7 @@ function assignmentsVisibleTo(db, user) {
     .filter(a => a.isSchool || !a.ownerId || a.ownerId === user.id || isStaff)
     .map(a => {
       const status = (a.statusByUser && a.statusByUser[user.id]) || a.status || 'todo';
-      const canDelete = user.role === 'directeur'
+      const canEdit = user.role === 'directeur'
         || (user.role === 'enseignant' && a.ownerId === user.id)
         || (user.role === 'enseignant' && a.isSchool && canEditSubject(user, a.subject))
         || (!a.isSchool && a.ownerId === user.id);
@@ -1038,14 +1045,24 @@ function assignmentsVisibleTo(db, user) {
         id: a.id,
         title: a.title,
         subject: a.subject,
+        group: a.group || 'Secondaire 4 — Groupe 401',
+        type: a.type || (a.isSchool ? 'Devoir noté' : 'Tâche personnelle'),
         due: a.due,
+        dueTime: a.dueTime || '23:59',
         priority: a.priority || 'Normale',
-        weight: a.weight || 'Tâche perso',
+        weight: a.weight || (a.isSchool ? '10%' : 'Tâche perso'),
+        maxScore: a.maxScore !== undefined && a.maxScore !== null && a.maxScore !== '' ? Number(a.maxScore) : null,
+        estimatedMinutes: a.estimatedMinutes || '',
+        submissionMode: a.submissionMode || 'Portail en ligne',
+        latePolicy: a.latePolicy || 'Accepté avec pénalité',
+        attachmentName: a.attachmentName || '',
+        attachmentUrl: a.attachmentUrl || '',
         details: a.details || '',
         isSchool: Boolean(a.isSchool),
         ownerId: a.ownerId || null,
         status,
-        canDelete
+        canEdit,
+        canDelete: canEdit
       };
     });
 }
@@ -1950,29 +1967,52 @@ app.delete('/api/students/:studentId/attendance/:id', requireAuth, requireRole('
 
 // --- Devoirs & Travaux ---
 
+const ALLOWED_PRIORITIES = ['Basse', 'Normale', 'Haute', 'Urgente'];
+const ALLOWED_STATUSES = ['todo', 'in_progress', 'submitted'];
+
 app.post('/api/assignments', requireAuth, (req, res) => {
   const db = readDb();
-  const title = cleanStr(req.body.title, 140);
+  const title = cleanStr(req.body.title, 160);
   const subject = cleanStr(req.body.subject, 80);
   const due = cleanStr(req.body.due, 20);
-  if (!title || !subject || !due) return res.status(400).json({ error: 'Champs requis manquants.' });
+  if (!title || !subject || !due) return res.status(400).json({ error: 'Titre, matière et date d’échéance requis.' });
 
   const isDirector = req.user.role === 'directeur';
   const isTeacher = req.user.role === 'enseignant';
-  const isSchool = (isDirector || isTeacher) && Boolean(req.body.isSchool !== false);
-  const effectiveSubject = isTeacher && req.user.subject ? req.user.subject : subject;
+  const wantsSchool = req.body.isSchool !== false && req.body.isSchool !== 'false' && req.body.isSchool !== 'personal';
+  const isSchool = (isDirector || isTeacher) && Boolean(wantsSchool);
+  const effectiveSubject = isTeacher && isSchool && req.user.subject ? req.user.subject : subject;
+  const maxRaw = req.body.maxScore;
+  const maxScore = maxRaw !== undefined && maxRaw !== null && String(maxRaw).trim() !== ''
+    ? cleanNum(maxRaw, 1, 1000, 100)
+    : null;
+  const initStatus = ALLOWED_STATUSES.includes(req.body.status) ? req.body.status : 'todo';
+  const rawUrl = cleanStr(req.body.attachmentUrl, 300);
+  if (rawUrl && !cleanSafeUrl(rawUrl)) {
+    return res.status(400).json({ error: 'Le lien de référence doit commencer par http:// ou https://.' });
+  }
+
   const id = db.assignments.reduce((m, a) => Math.max(m, a.id), 0) + 1;
   const item = {
     id,
     title,
     subject: effectiveSubject,
+    group: cleanStr(req.body.group, 80) || 'Secondaire 4 — Groupe 401',
+    type: cleanStr(req.body.type, 50) || (isSchool ? 'Devoir noté' : 'Tâche personnelle'),
     due,
-    priority: ['Haute', 'Normale', 'Basse'].includes(req.body.priority) ? req.body.priority : 'Normale',
-    weight: isSchool ? (cleanStr(req.body.weight, 20) || '10%') : 'Tâche perso',
-    details: cleanStr(req.body.details, 600),
+    dueTime: cleanStr(req.body.dueTime, 10) || '23:59',
+    priority: ALLOWED_PRIORITIES.includes(req.body.priority) ? req.body.priority : 'Normale',
+    weight: isSchool ? (cleanStr(req.body.weight, 25) || '10%') : 'Tâche perso',
+    maxScore,
+    estimatedMinutes: cleanStr(req.body.estimatedMinutes, 30) || '',
+    submissionMode: cleanStr(req.body.submissionMode, 50) || 'Portail en ligne',
+    latePolicy: cleanStr(req.body.latePolicy, 60) || 'Accepté avec pénalité',
+    attachmentName: cleanStr(req.body.attachmentName, 140) || '',
+    attachmentUrl: cleanSafeUrl(rawUrl),
+    details: cleanStr(req.body.details, 2000),
     isSchool,
     ownerId: isDirector && isSchool ? null : req.user.id,
-    statusByUser: { [req.user.id]: 'todo' }
+    statusByUser: { [req.user.id]: initStatus }
   };
   db.assignments.unshift(item);
   writeDb(db);
@@ -1984,16 +2024,65 @@ app.patch('/api/assignments/:id', requireAuth, (req, res) => {
   const item = db.assignments.find(a => a.id === Number(req.params.id));
   if (!item) return res.status(404).json({ error: 'Devoir introuvable.' });
 
+  const canFullEdit = req.user.role === 'directeur'
+    || (req.user.role === 'enseignant' && (item.ownerId === req.user.id || (item.isSchool && canEditSubject(req.user, item.subject))))
+    || (!item.isSchool && item.ownerId === req.user.id);
+
   if (!item.isSchool && item.ownerId && item.ownerId !== req.user.id && req.user.role !== 'directeur') {
     return res.status(403).json({ error: 'Accès refusé.' });
   }
-  if (req.body.status && ['todo', 'in_progress', 'submitted'].includes(req.body.status)) {
+
+  if (req.body.status && ALLOWED_STATUSES.includes(req.body.status)) {
     if (!item.statusByUser) item.statusByUser = {};
     item.statusByUser[req.user.id] = req.body.status;
   }
-  if (req.body.priority && (req.user.role === 'directeur' || (req.user.role === 'enseignant' && canEditSubject(req.user, item.subject)))) {
-    if (['Haute', 'Normale', 'Basse'].includes(req.body.priority)) item.priority = req.body.priority;
+
+  if (canFullEdit) {
+    if (req.body.title !== undefined) {
+      const t = cleanStr(req.body.title, 160);
+      if (!t) return res.status(400).json({ error: 'Le titre du devoir est requis.' });
+      item.title = t;
+    }
+    if (req.body.subject !== undefined) {
+      const subj = cleanStr(req.body.subject, 80);
+      if (subj) {
+        item.subject = (req.user.role === 'enseignant' && item.isSchool && req.user.subject) ? req.user.subject : subj;
+      }
+    }
+    if (req.body.group !== undefined) item.group = cleanStr(req.body.group, 80) || item.group;
+    if (req.body.type !== undefined) item.type = cleanStr(req.body.type, 50) || item.type;
+    if (req.body.due !== undefined) {
+      const d = cleanStr(req.body.due, 20);
+      if (d) item.due = d;
+    }
+    if (req.body.dueTime !== undefined) item.dueTime = cleanStr(req.body.dueTime, 10) || '23:59';
+    if (req.body.priority && ALLOWED_PRIORITIES.includes(req.body.priority)) item.priority = req.body.priority;
+    if (req.body.weight !== undefined) item.weight = cleanStr(req.body.weight, 25) || (item.isSchool ? '10%' : 'Tâche perso');
+    if (req.body.maxScore !== undefined) {
+      item.maxScore = (req.body.maxScore === null || String(req.body.maxScore).trim() === '')
+        ? null
+        : cleanNum(req.body.maxScore, 1, 1000, 100);
+    }
+    if (req.body.estimatedMinutes !== undefined) item.estimatedMinutes = cleanStr(req.body.estimatedMinutes, 30);
+    if (req.body.submissionMode !== undefined) item.submissionMode = cleanStr(req.body.submissionMode, 50);
+    if (req.body.latePolicy !== undefined) item.latePolicy = cleanStr(req.body.latePolicy, 60);
+    if (req.body.attachmentName !== undefined) item.attachmentName = cleanStr(req.body.attachmentName, 140);
+    if (req.body.attachmentUrl !== undefined) {
+      const rawUrl = cleanStr(req.body.attachmentUrl, 300);
+      if (rawUrl && !cleanSafeUrl(rawUrl)) {
+        return res.status(400).json({ error: 'Le lien de référence doit commencer par http:// ou https://.' });
+      }
+      item.attachmentUrl = cleanSafeUrl(rawUrl);
+    }
+    if (req.body.details !== undefined) item.details = cleanStr(req.body.details, 2000);
+    if (req.body.isSchool !== undefined && (req.user.role === 'directeur' || req.user.role === 'enseignant')) {
+      const wantsSchool = req.body.isSchool !== false && req.body.isSchool !== 'false' && req.body.isSchool !== 'personal';
+      item.isSchool = Boolean(wantsSchool);
+    }
+  } else if (req.body.priority && (req.user.role === 'directeur' || (req.user.role === 'enseignant' && canEditSubject(req.user, item.subject)))) {
+    if (ALLOWED_PRIORITIES.includes(req.body.priority)) item.priority = req.body.priority;
   }
+
   writeDb(db);
   res.json(item);
 });
@@ -2338,6 +2427,19 @@ app.delete('/api/announcements/:id', requireAuth, requireRole('directeur'), (req
 // Fallback propre pour API inconnues
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Point d’accès introuvable.' });
+});
+
+// Gestionnaire d'erreurs global JSON (évite les réponses HTML ou coupures brusques)
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Données envoyées invalides (JSON illisible).' });
+  }
+  console.error('Erreur serveur:', err);
+  if (!res.headersSent) {
+    res.status(500).json({ error: 'Une erreur serveur est survenue. Veuillez réessayer.' });
+  } else {
+    next(err);
+  }
 });
 
 app.listen(PORT, '0.0.0.0', () => {
