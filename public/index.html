@@ -6,77 +6,271 @@
   <title>Plix Portail — École HA</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="shell">
+  <!-- Transition dansante avec la mascotte Plix -->
+  <div id="mascot-splash" class="mascot-splash" aria-live="polite" hidden>
+    <div class="mascot-stage">
+      <div class="mascot-wrap">
+        <svg class="plix-mascot" viewBox="0 0 180 180" width="156" height="156" aria-hidden="true">
+          <!-- Notes de musique simples -->
+          <g class="plix-notes" fill="#1B365D">
+            <text class="plix-note note-1" x="26" y="64" font-size="18" font-family="sans-serif">♪</text>
+            <text class="plix-note note-2" x="142" y="54" font-size="15" font-family="sans-serif">♫</text>
+          </g>
+
+          <!-- Ombre au sol -->
+          <ellipse class="plix-shadow" cx="90" cy="158" rx="34" ry="7" fill="rgba(27, 54, 93, 0.14)" />
+
+          <!-- Corps animé -->
+          <g class="plix-body">
+            <!-- Pieds -->
+            <ellipse class="plix-foot-left" cx="74" cy="146" rx="10" ry="6" fill="#132743" />
+            <ellipse class="plix-foot-right" cx="106" cy="146" rx="10" ry="6" fill="#132743" />
+
+            <!-- Bras gauche & droit -->
+            <g class="plix-arm-left">
+              <path d="M52 102 C36 96, 28 84, 32 72" fill="none" stroke="#1B365D" stroke-width="11" stroke-linecap="round" />
+            </g>
+            <g class="plix-arm-right">
+              <path d="M128 102 C144 96, 152 84, 148 72" fill="none" stroke="#1B365D" stroke-width="11" stroke-linecap="round" />
+            </g>
+
+            <!-- Silhouette cahier / personnage Plix -->
+            <rect x="49" y="58" width="82" height="86" rx="22" fill="#1B365D" />
+            <!-- Tranche reliure subtile -->
+            <rect x="49" y="66" width="12" height="70" rx="6" fill="#132743" />
+            <!-- Page / visage clair -->
+            <rect x="64" y="68" width="59" height="66" rx="15" fill="#F8FAFC" />
+
+            <!-- Signet rouge discret (écharpe) -->
+            <path d="M76 122 L76 144 L82 138 L88 144 L88 122 Z" fill="#C84B31" />
+            <rect x="62" y="118" width="63" height="8" rx="4" fill="#C84B31" />
+
+            <!-- Yeux -->
+            <g class="plix-eyes">
+              <ellipse cx="81" cy="94" rx="4.5" ry="5.5" fill="#132743" />
+              <ellipse cx="107" cy="94" rx="4.5" ry="5.5" fill="#132743" />
+              <circle cx="82.5" cy="92" r="1.5" fill="#FFFFFF" />
+              <circle cx="108.5" cy="92" r="1.5" fill="#FFFFFF" />
+            </g>
+
+            <!-- Joues douces -->
+            <ellipse cx="72" cy="103" rx="4.5" ry="2.8" fill="rgba(200, 75, 49, 0.25)" />
+            <ellipse cx="116" cy="103" rx="4.5" ry="2.8" fill="rgba(200, 75, 49, 0.25)" />
+
+            <!-- Sourire -->
+            <path d="M84 103 Q94 113 104 103" fill="none" stroke="#132743" stroke-width="3.2" stroke-linecap="round" />
+
+            <!-- Toque étudiante -->
+            <g class="plix-cap">
+              <polygon points="90,34 128,47 90,60 52,47" fill="#132743" />
+              <rect x="74" y="50" width="32" height="9" rx="3" fill="#1B365D" />
+              <g class="plix-tassel">
+                <path d="M122 49 L126 67" fill="none" stroke="#C84B31" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="126" cy="68" r="3.5" fill="#C84B31" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="mascot-greeting" id="mascot-greeting">Bienvenue sur Plix</div>
+      <div class="mascot-sub" id="mascot-sub">École HA · Ouverture de votre espace</div>
+    </div>
+  </div>
+
+  <!-- Écran de connexion -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-visual">
+      <div class="auth-visual-fallback" aria-hidden="true"></div>
+      <img
+        src="/images/campus-login.jpg"
+        alt="Bibliothèque de l’École HA"
+        class="auth-visual-img"
+        referrerpolicy="no-referrer"
+        onerror="this.style.display='none'"
+      />
+      <div class="auth-visual-scrim"></div>
+      <div class="auth-visual-content">
+        <div class="auth-brand-row">
+          <span class="auth-brand-name">Plix</span>
+        </div>
+        <div class="auth-photo-caption">
+          <p class="auth-photo-title">École secondaire HA</p>
+          <p class="auth-photo-meta">Montréal · Année scolaire 2026–2027 · Étape 2</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <div class="auth-mini-mascot" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <rect x="13" y="16" width="38" height="39" rx="11" fill="#1B365D" />
+              <rect x="20" y="21" width="27" height="29" rx="7" fill="#F8FAFC" />
+              <rect x="18" y="42" width="30" height="4.5" rx="2.2" fill="#C84B31" />
+              <circle cx="28" cy="32" r="2.6" fill="#132743" />
+              <circle cx="39" cy="32" r="2.6" fill="#132743" />
+              <path d="M29.5 36.5 Q33.5 40 37.5 36.5" fill="none" stroke="#132743" stroke-width="2" stroke-linecap="round" />
+              <polygon points="32,7 50,13 32,19 14,13" fill="#132743" />
+              <path d="M47 14 L49 23" fill="none" stroke="#C84B31" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h1 id="auth-heading">Se connecter</h1>
+          <p id="auth-subtitle" class="auth-sub">Portail de l’École HA</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Mode d’accès">
+          <button type="button" class="auth-tab active" data-auth-mode="login" role="tab">Connexion</button>
+          <button type="button" class="auth-tab" data-auth-mode="register" role="tab">Nouvel élève</button>
+          <button type="button" class="auth-tab" data-auth-mode="setup-director" id="tab-setup-director" role="tab" hidden>Direction</button>
+        </div>
+
+        <div id="auth-alert" class="auth-alert" role="alert" hidden></div>
+
+        <form id="login-form" class="auth-form" autocomplete="on">
+          <div class="field">
+            <label for="login-email">Courriel scolaire</label>
+            <input id="login-email" name="email" type="email" placeholder="prenom.nom@ecoleha.qc.ca" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label for="login-password">Mot de passe</label>
+              <button type="button" class="text-btn" id="toggle-login-pw">Afficher</button>
+            </div>
+            <input id="login-password" name="password" type="password" placeholder="Votre mot de passe" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-lg btn-block" id="login-submit">Entrer dans le portail</button>
+        </form>
+
+        <form id="register-form" class="auth-form" hidden>
+          <div class="field">
+            <label for="reg-name">Nom complet</label>
+            <input id="reg-name" name="name" type="text" placeholder="Ex. Maya Bouchard" required />
+          </div>
+          <div class="field">
+            <label for="reg-grade">Groupe</label>
+            <select id="reg-grade" name="grade">
+              <option>Secondaire 4 — Groupe 402</option>
+              <option>Secondaire 4 — Groupe 401</option>
+              <option>Secondaire 5 — Groupe 501</option>
+              <option>Secondaire 3 — Groupe 302</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="reg-email">Courriel</label>
+            <input id="reg-email" name="email" type="email" placeholder="maya.bouchard@ecoleha.qc.ca" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Mot de passe</label>
+            <input id="reg-password" name="password" type="password" minlength="6" placeholder="Minimum 6 caractères" required />
+          </div>
+          <button type="submit" class="btn btn-lg btn-block">Créer mon compte</button>
+        </form>
+
+        <form id="setup-director-form" class="auth-form" hidden>
+          <div class="setup-notice">
+            Définissez le mot de passe du compte direction (<strong id="setup-dir-email">directeur@ecoleha.qc.ca</strong>).
+          </div>
+          <div class="field">
+            <label for="dir-pw">Mot de passe directeur</label>
+            <input id="dir-pw" name="password" type="password" minlength="6" placeholder="Minimum 6 caractères" required />
+          </div>
+          <div class="field">
+            <label for="dir-pw-confirm">Confirmation</label>
+            <input id="dir-pw-confirm" name="confirm" type="password" minlength="6" placeholder="Retapez le mot de passe" required />
+          </div>
+          <button type="submit" class="btn btn-lg btn-block">Activer le compte direction</button>
+        </form>
+
+        <form id="setup-student-form" class="auth-form" hidden>
+          <div class="setup-notice">
+            Première connexion pour <strong id="setup-stu-name"></strong> (<span id="setup-stu-email"></span>).
+          </div>
+          <input type="hidden" id="setup-stu-email-input" name="email" />
+          <div class="field">
+            <label for="stu-pw">Choisir un mot de passe</label>
+            <input id="stu-pw" name="password" type="password" minlength="6" placeholder="Minimum 6 caractères" required />
+          </div>
+          <div class="auth-inline-actions">
+            <button type="button" class="btn btn-outline" id="cancel-setup-student">Retour</button>
+            <button type="submit" class="btn btn-lg" style="flex:1; justify-content:center;">Activer</button>
+          </div>
+        </form>
+
+        <div class="auth-directory" id="auth-directory">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div class="auth-directory-title" style="margin-bottom:0;">Comptes de l’école</div>
+            <button type="button" class="text-btn" id="preview-mascot-btn">Voir la mascotte</button>
+          </div>
+          <div id="auth-quick-list" class="auth-quick-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application connectée -->
+  <div id="app-shell" class="shell" hidden>
     <aside class="rail">
       <div class="brand">
-        <span class="brand-mark">P</span>
+        <span class="brand-mascot-small" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="28" height="28">
+            <rect x="6" y="9" width="28" height="26" rx="8" fill="#1B365D" />
+            <rect x="11" y="13" width="19" height="19" rx="5" fill="#F8FAFC" />
+            <rect x="10" y="27" width="21" height="3" rx="1.5" fill="#C84B31" />
+            <circle cx="17" cy="20" r="1.8" fill="#132743" />
+            <circle cx="24" cy="20" r="1.8" fill="#132743" />
+            <path d="M18 23 Q20.5 25.5 23 23" fill="none" stroke="#132743" stroke-width="1.5" stroke-linecap="round" />
+            <polygon points="20,3 32,8 20,12 8,8" fill="#132743" />
+          </svg>
+        </span>
         <div class="brand-text">
-          <div class="brand-title">Plix Portail</div>
+          <div class="brand-title">Plix</div>
           <div class="brand-sub" id="school-name">École HA</div>
         </div>
       </div>
 
-      <div class="nav-group-label">Espace élève</div>
-      <nav class="nav" id="main-nav">
-        <button class="nav-item active" data-view="dashboard">
-          <span>Vue d’ensemble</span>
-        </button>
-        <button class="nav-item" data-view="schedule">
-          <span>Agenda & Horaire</span>
-        </button>
-        <button class="nav-item" data-view="assignments">
-          <span>Devoirs & Travaux</span>
-          <span class="nav-count" id="count-todo">0</span>
-        </button>
-        <button class="nav-item" data-view="resources">
-          <span>Contenus de cours</span>
-        </button>
-        <button class="nav-item" data-view="grades">
-          <span>Résultats & Bulletin</span>
-        </button>
-        <button class="nav-item" data-view="messages">
-          <span>Messagerie</span>
-          <span class="nav-count" id="count-unread">0</span>
-        </button>
-        <button class="nav-item" data-view="notes">
-          <span>Notes personnelles</span>
-        </button>
-        <button class="nav-item" data-view="attendance">
-          <span>Assiduité</span>
-        </button>
-        <button class="nav-item" data-view="announcements">
-          <span>Communiqués</span>
-        </button>
-      </nav>
+      <div class="nav-group-label" id="nav-group-label">Élève</div>
+      <nav class="nav" id="main-nav"></nav>
 
-      <div class="profile-box">
-        <div class="profile-initials">CT</div>
-        <div class="profile-meta">
-          <div class="profile-name" id="student-name">Camille Tremblay</div>
-          <div class="profile-grade" id="student-grade">Sec. 4 — Gr. 402</div>
+      <div class="rail-footer">
+        <div class="profile-box">
+          <div class="profile-initials" id="user-initials">HA</div>
+          <div class="profile-meta">
+            <div class="profile-name" id="user-name">Utilisateur</div>
+            <div class="profile-grade" id="user-meta">École HA</div>
+          </div>
         </div>
+        <button type="button" id="logout-btn" class="logout-btn">Se déconnecter</button>
       </div>
     </aside>
 
-    <main class="workspace">
-      <header class="header">
-        <div>
+    <main class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
           <div class="eyebrow" id="term-label">Étape 2 · 2026–2027</div>
           <h1 id="page-title">Vue d’ensemble</h1>
         </div>
         <div class="header-actions">
-          <div class="search-wrap">
-            <input id="global-search" type="search" placeholder="Rechercher un devoir, cours, message..." />
+          <div id="director-student-picker" class="student-picker-wrap" hidden>
+            <label for="global-student-select" class="sr-only">Élève sélectionné</label>
+            <select id="global-student-select" class="student-select"></select>
           </div>
-          <span class="status-dot" title="Serveur local synchronisé">En ligne</span>
+          <div class="search-wrap">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="global-search" type="search" placeholder="Rechercher..." aria-label="Rechercher dans le portail" />
+          </div>
         </div>
       </header>
 
-      <section id="view-root" class="view-root"></section>
+      <div class="workspace">
+        <section id="view-root" class="view-root"></section>
+      </div>
     </main>
   </div>
 

@@ -1,13 +1,980 @@
 {
-  "student": {
-    "name": "Camille Tremblay",
-    "grade": "Secondaire 4 — Groupe 402",
-    "school": "École HA",
-    "cycle": "2e cycle",
-    "homeroom": "Local 204",
-    "tutor": "M. Marc Gagnon",
-    "email": "camille.tremblay@ecoleha.qc.ca",
-    "term": "Étape 2 · 2026–2027"
+  "school": {
+    "name": "École HA",
+    "term": "Étape 2 · 2026–2027",
+    "year": "2026–2027",
+    "city": "Montréal, Québec"
+  },
+  "users": [
+    {
+      "id": "u-dir",
+      "email": "directeur@ecoleha.qc.ca",
+      "name": "Marc-Antoine Pelletier",
+      "role": "directeur",
+      "title": "Directeur de l’école",
+      "grade": "Direction générale",
+      "cycle": "Administration",
+      "homeroom": "Bureau 100",
+      "tutor": "Direction",
+      "code": "DIR-001",
+      "initials": "MP",
+      "passwordHash": null
+    },
+    {
+      "id": "u-camille",
+      "email": "camille.tremblay@ecoleha.qc.ca",
+      "name": "Camille Tremblay",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 402",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "M. Marc Gagnon",
+      "code": "CT-402",
+      "initials": "CT",
+      "passwordHash": null
+    },
+    {
+      "id": "u-lucas",
+      "email": "lucas.gauthier@ecoleha.qc.ca",
+      "name": "Lucas Gauthier",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 402",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "M. Marc Gagnon",
+      "code": "LG-402",
+      "initials": "LG",
+      "passwordHash": null
+    },
+    {
+      "id": "u-sarah",
+      "email": "sarah.benali@ecoleha.qc.ca",
+      "name": "Sarah Benali",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 206",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "SB-401",
+      "initials": "SB",
+      "passwordHash": null
+    }
+  ],
+  "staff": [
+    {
+      "id": "u-dir",
+      "name": "Marc-Antoine Pelletier",
+      "role": "directeur",
+      "title": "Directeur — École HA",
+      "email": "directeur@ecoleha.qc.ca"
+    },
+    {
+      "id": "staff-gagnon",
+      "name": "M. Marc Gagnon",
+      "role": "enseignant",
+      "title": "Mathématiques SN",
+      "email": "m.gagnon@ecoleha.qc.ca"
+    },
+    {
+      "id": "staff-bouchard",
+      "name": "Mme Sophie Bouchard",
+      "role": "enseignant",
+      "title": "Français",
+      "email": "s.bouchard@ecoleha.qc.ca"
+    },
+    {
+      "id": "staff-lavoie",
+      "name": "Mme Julie Lavoie",
+      "role": "enseignant",
+      "title": "Sciences & Tech.",
+      "email": "j.lavoie@ecoleha.qc.ca"
+    },
+    {
+      "id": "staff-roy",
+      "name": "M. François Roy",
+      "role": "enseignant",
+      "title": "Histoire du Québec",
+      "email": "f.roy@ecoleha.qc.ca"
+    },
+    {
+      "id": "staff-patel",
+      "name": "Mme Ananya Patel",
+      "role": "enseignant",
+      "title": "Anglais enrichi",
+      "email": "a.patel@ecoleha.qc.ca"
+    }
+  ],
+  "studentData": {
+    "u-camille": {
+      "grades": [
+        {
+          "code": "MAT-402",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": 88,
+          "prevAvg": 85,
+          "classAvg": 79,
+          "classMin": 58,
+          "classMax": 96,
+          "rankLabel": "5 / 28",
+          "comment": "Raisonnement algébrique rigoureux et participation constante en classe. Excellente maîtrise des fonctions affines; poursuivre les exercices de factorisation complexe.",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": 89
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": 87
+            }
+          ],
+          "items": [
+            {
+              "id": 101,
+              "title": "Mini-test algèbre",
+              "date": "2026-11-04",
+              "score": 85,
+              "weight": "10%",
+              "type": "Évaluation formative",
+              "teacherNote": "Bonnes étapes de résolution; vérifier les signes lors du développement."
+            },
+            {
+              "id": 102,
+              "title": "Examen fonction affine",
+              "date": "2026-11-22",
+              "score": 91,
+              "weight": "25%",
+              "type": "Examen",
+              "teacherNote": "Graphiques soignés et excellente interprétation des paramètres."
+            },
+            {
+              "id": 103,
+              "title": "Devoir noté #3 — Factorisation",
+              "date": "2026-12-08",
+              "score": 87,
+              "weight": "15%",
+              "type": "Devoir noté",
+              "teacherNote": "Démarche claire sur l’ensemble des numéros demandés."
+            }
+          ]
+        },
+        {
+          "code": "FRA-402",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": 91,
+          "prevAvg": 89,
+          "classAvg": 82,
+          "classMin": 61,
+          "classMax": 95,
+          "rankLabel": "3 / 28",
+          "comment": "Expression écrite fluide et vocabulaire nuancé. Camille intègre très bien ses citations et structure ses analyses avec clarté.",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": 93
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": 89
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": 91
+            }
+          ],
+          "items": [
+            {
+              "id": 201,
+              "title": "Compréhension de lecture",
+              "date": "2026-11-10",
+              "score": 94,
+              "weight": "20%",
+              "type": "Analyse",
+              "teacherNote": "Inférences justes et références précises au roman."
+            },
+            {
+              "id": 202,
+              "title": "Production écrite #1",
+              "date": "2026-11-28",
+              "score": 89,
+              "weight": "25%",
+              "type": "Production écrite",
+              "teacherNote": "Structure cohérente; soigner la ponctuation des citations."
+            },
+            {
+              "id": 203,
+              "title": "Exposé oral",
+              "date": "2026-12-11",
+              "score": 90,
+              "weight": "15%",
+              "type": "Oral",
+              "teacherNote": "Voix posée, bon rythme et contact visuel constant."
+            }
+          ]
+        },
+        {
+          "code": "SCT-404",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": 84,
+          "prevAvg": 80,
+          "classAvg": 77,
+          "classMin": 55,
+          "classMax": 94,
+          "rankLabel": "8 / 28",
+          "comment": "Bonne démarche expérimentale en laboratoire. Penser à mieux justifier les sources d’erreur dans les conclusions écrites.",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": 83
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": 85
+            }
+          ],
+          "items": [
+            {
+              "id": 301,
+              "title": "Labo concentration",
+              "date": "2026-11-12",
+              "score": 82,
+              "weight": "15%",
+              "type": "Laboratoire",
+              "teacherNote": "Protocole respecté et tableau de données complet."
+            },
+            {
+              "id": 302,
+              "title": "Examen électricité",
+              "date": "2026-12-02",
+              "score": 86,
+              "weight": "30%",
+              "type": "Examen",
+              "teacherNote": "Bonne application de la loi d’Ohm dans les circuits mixtes."
+            }
+          ]
+        },
+        {
+          "code": "HST-404",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": 89,
+          "prevAvg": 87,
+          "classAvg": 81,
+          "classMin": 60,
+          "classMax": 94,
+          "rankLabel": "4 / 28",
+          "comment": "Esprit de synthèse remarquable dans l’analyse de sources historiques. Très bonne mise en contexte des repères temporels.",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": 89
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": 90
+            }
+          ],
+          "items": [
+            {
+              "id": 401,
+              "title": "Analyse de sources",
+              "date": "2026-11-18",
+              "score": 88,
+              "weight": "20%",
+              "type": "Analyse",
+              "teacherNote": "Bonne distinction entre point de vue politique et contexte social."
+            },
+            {
+              "id": 402,
+              "title": "Examen 1840–1945",
+              "date": "2026-12-05",
+              "score": 90,
+              "weight": "25%",
+              "type": "Examen",
+              "teacherNote": "Réponses argumentées et repères historiques maîtrisés."
+            }
+          ]
+        },
+        {
+          "code": "ANG-404",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": 93,
+          "prevAvg": 91,
+          "classAvg": 85,
+          "classMin": 66,
+          "classMax": 97,
+          "rankLabel": "2 / 28",
+          "comment": "Aisance exceptionnelle à l’oral comme à l’écrit. Continue d’enrichir les connecteurs logiques dans tes essais argumentatifs.",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": 94
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": 92
+            }
+          ],
+          "items": [
+            {
+              "id": 501,
+              "title": "Listening assessment",
+              "date": "2026-11-15",
+              "score": 95,
+              "weight": "20%",
+              "type": "Compréhension",
+              "teacherNote": "Strong grasp of nuance and implicit arguments."
+            },
+            {
+              "id": 502,
+              "title": "Essay draft review",
+              "date": "2026-12-04",
+              "score": 91,
+              "weight": "20%",
+              "type": "Production écrite",
+              "teacherNote": "Well-structured thesis; refine transition connectors."
+            }
+          ]
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "Tableau d’honneur",
+        "directorComment": "Très belle étape pour Camille. Le travail est régulier, l’attitude en classe est exemplaire et la progression en sciences confirme son sérieux. Poursuivre sur cette lancée en vue des examens de fin d’année.",
+        "promotionNote": "Parcours régulier — En bonne voie pour la réussite du cycle.",
+        "updatedAt": "2026-12-18"
+      },
+      "attendance": [
+        {
+          "id": 1,
+          "date": "2026-12-16",
+          "period": "P1",
+          "subject": "Mathématiques SN",
+          "type": "Retard (6 min)",
+          "justified": true,
+          "note": "Transport scolaire retardé"
+        },
+        {
+          "id": 2,
+          "date": "2026-12-09",
+          "period": "Journée",
+          "subject": "Toutes les matières",
+          "type": "Absence maladie",
+          "justified": true,
+          "note": "Motif transmis par répondant"
+        },
+        {
+          "id": 3,
+          "date": "2026-12-02",
+          "period": "P3",
+          "subject": "Sciences & Tech.",
+          "type": "Retard (3 min)",
+          "justified": false,
+          "note": "En attente de justification"
+        }
+      ]
+    },
+    "u-lucas": {
+      "grades": [
+        {
+          "code": "MAT-402",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": 72,
+          "prevAvg": 68,
+          "classAvg": 79,
+          "classMin": 58,
+          "classMax": 96,
+          "rankLabel": "19 / 28",
+          "comment": "Belle progression depuis l’étape 1 grâce à la récupération. Bien revoir les lois des exposants et la méthode de complétion du carré.",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": 73
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": 71
+            }
+          ],
+          "items": [
+            {
+              "id": 101,
+              "title": "Mini-test algèbre",
+              "date": "2026-11-04",
+              "score": 69,
+              "weight": "10%",
+              "type": "Évaluation formative",
+              "teacherNote": "Bonnes étapes de résolution; vérifier les signes lors du développement."
+            },
+            {
+              "id": 102,
+              "title": "Examen fonction affine",
+              "date": "2026-11-22",
+              "score": 76,
+              "weight": "25%",
+              "type": "Examen",
+              "teacherNote": "Graphiques soignés et excellente interprétation des paramètres."
+            },
+            {
+              "id": 103,
+              "title": "Devoir noté #3 — Factorisation",
+              "date": "2026-12-08",
+              "score": 70,
+              "weight": "15%",
+              "type": "Devoir noté",
+              "teacherNote": "Démarche claire sur l’ensemble des numéros demandés."
+            }
+          ]
+        },
+        {
+          "code": "FRA-402",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": 75,
+          "prevAvg": 74,
+          "classAvg": 82,
+          "classMin": 61,
+          "classMax": 95,
+          "rankLabel": "16 / 28",
+          "comment": "Idées pertinentes dans les productions écrites. Un effort supplémentaire en révision grammaticale fera rapidement monter la moyenne.",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": 77
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": 73
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": 75
+            }
+          ],
+          "items": [
+            {
+              "id": 201,
+              "title": "Compréhension de lecture",
+              "date": "2026-11-10",
+              "score": 78,
+              "weight": "20%",
+              "type": "Analyse",
+              "teacherNote": "Inférences justes et références précises au roman."
+            },
+            {
+              "id": 202,
+              "title": "Production écrite #1",
+              "date": "2026-11-28",
+              "score": 72,
+              "weight": "25%",
+              "type": "Production écrite",
+              "teacherNote": "Structure cohérente; soigner la ponctuation des citations."
+            },
+            {
+              "id": 203,
+              "title": "Exposé oral",
+              "date": "2026-12-11",
+              "score": 76,
+              "weight": "15%",
+              "type": "Oral",
+              "teacherNote": "Voix posée, bon rythme et contact visuel constant."
+            }
+          ]
+        },
+        {
+          "code": "SCT-404",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": 70,
+          "prevAvg": 73,
+          "classAvg": 77,
+          "classMin": 55,
+          "classMax": 94,
+          "rankLabel": "21 / 28",
+          "comment": "Intérêt marqué lors des manipulations pratiques. Revoir les calculs de tension et de résistance avant l’examen de synthèse.",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": 69
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": 71
+            }
+          ],
+          "items": [
+            {
+              "id": 301,
+              "title": "Labo concentration",
+              "date": "2026-11-12",
+              "score": 68,
+              "weight": "15%",
+              "type": "Laboratoire",
+              "teacherNote": "Protocole respecté et tableau de données complet."
+            },
+            {
+              "id": 302,
+              "title": "Examen électricité",
+              "date": "2026-12-02",
+              "score": 72,
+              "weight": "30%",
+              "type": "Examen",
+              "teacherNote": "Bonne application de la loi d’Ohm dans les circuits mixtes."
+            }
+          ]
+        },
+        {
+          "code": "HST-404",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": 77,
+          "prevAvg": 72,
+          "classAvg": 81,
+          "classMin": 60,
+          "classMax": 94,
+          "rankLabel": "14 / 28",
+          "comment": "Nette amélioration sur la dernière évaluation. La chronologie est solide, continuer à approfondir les liens de causalité.",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": 77
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": 78
+            }
+          ],
+          "items": [
+            {
+              "id": 401,
+              "title": "Analyse de sources",
+              "date": "2026-11-18",
+              "score": 74,
+              "weight": "20%",
+              "type": "Analyse",
+              "teacherNote": "Bonne distinction entre point de vue politique et contexte social."
+            },
+            {
+              "id": 402,
+              "title": "Examen 1840–1945",
+              "date": "2026-12-05",
+              "score": 80,
+              "weight": "25%",
+              "type": "Examen",
+              "teacherNote": "Réponses argumentées et repères historiques maîtrisés."
+            }
+          ]
+        },
+        {
+          "code": "ANG-404",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": 78,
+          "prevAvg": 75,
+          "classAvg": 85,
+          "classMin": 66,
+          "classMax": 97,
+          "rankLabel": "13 / 28",
+          "comment": "Bonne compréhension globale des textes et participation active. Travail régulier recommandé sur la fluidité à l’oral.",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": 79
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": 77
+            }
+          ],
+          "items": [
+            {
+              "id": 501,
+              "title": "Listening assessment",
+              "date": "2026-11-15",
+              "score": 80,
+              "weight": "20%",
+              "type": "Compréhension",
+              "teacherNote": "Strong grasp of nuance and implicit arguments."
+            },
+            {
+              "id": 502,
+              "title": "Essay draft review",
+              "date": "2026-12-04",
+              "score": 76,
+              "weight": "20%",
+              "type": "Production écrite",
+              "teacherNote": "Well-structured thesis; refine transition connectors."
+            }
+          ]
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "Mention très bien",
+        "directorComment": "Lucas affiche une progression encourageante en mathématiques et en histoire. Maintenir la présence aux séances de récupération du lundi midi permettra de consolider les bases en sciences.",
+        "promotionNote": "Suivi léger recommandé en mathématiques SN et sciences.",
+        "updatedAt": "2026-12-17"
+      },
+      "attendance": [
+        {
+          "id": 1,
+          "date": "2026-12-14",
+          "period": "P1",
+          "subject": "Mathématiques SN",
+          "type": "Retard (12 min)",
+          "justified": false,
+          "note": "En attente de justification parentale"
+        },
+        {
+          "id": 2,
+          "date": "2026-12-04",
+          "period": "Après-midi",
+          "subject": "Français / Sciences",
+          "type": "Absence autorisée",
+          "justified": true,
+          "note": "Rendez-vous médical"
+        }
+      ]
+    },
+    "u-sarah": {
+      "grades": [
+        {
+          "code": "MAT-402",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": 95,
+          "prevAvg": 93,
+          "classAvg": 79,
+          "classMin": 58,
+          "classMax": 96,
+          "rankLabel": "1 / 28",
+          "comment": "Maîtrise remarquable des concepts avancés. Sarah explique volontiers ses stratégies à ses pairs et fait preuve d’autonomie exemplaire.",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": 96
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": 94
+            }
+          ],
+          "items": [
+            {
+              "id": 101,
+              "title": "Mini-test algèbre",
+              "date": "2026-11-04",
+              "score": 94,
+              "weight": "10%",
+              "type": "Évaluation formative",
+              "teacherNote": "Bonnes étapes de résolution; vérifier les signes lors du développement."
+            },
+            {
+              "id": 102,
+              "title": "Examen fonction affine",
+              "date": "2026-11-22",
+              "score": 96,
+              "weight": "25%",
+              "type": "Examen",
+              "teacherNote": "Graphiques soignés et excellente interprétation des paramètres."
+            },
+            {
+              "id": 103,
+              "title": "Devoir noté #3 — Factorisation",
+              "date": "2026-12-08",
+              "score": 95,
+              "weight": "15%",
+              "type": "Devoir noté",
+              "teacherNote": "Démarche claire sur l’ensemble des numéros demandés."
+            }
+          ]
+        },
+        {
+          "code": "FRA-402",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": 94,
+          "prevAvg": 92,
+          "classAvg": 82,
+          "classMin": 61,
+          "classMax": 95,
+          "rankLabel": "1 / 28",
+          "comment": "Plume mature, argumentation structurée et grande finesse d’interprétation littéraire.",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": 96
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": 92
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": 94
+            }
+          ],
+          "items": [
+            {
+              "id": 201,
+              "title": "Compréhension de lecture",
+              "date": "2026-11-10",
+              "score": 95,
+              "weight": "20%",
+              "type": "Analyse",
+              "teacherNote": "Inférences justes et références précises au roman."
+            },
+            {
+              "id": 202,
+              "title": "Production écrite #1",
+              "date": "2026-11-28",
+              "score": 93,
+              "weight": "25%",
+              "type": "Production écrite",
+              "teacherNote": "Structure cohérente; soigner la ponctuation des citations."
+            },
+            {
+              "id": 203,
+              "title": "Exposé oral",
+              "date": "2026-12-11",
+              "score": 94,
+              "weight": "15%",
+              "type": "Oral",
+              "teacherNote": "Voix posée, bon rythme et contact visuel constant."
+            }
+          ]
+        },
+        {
+          "code": "SCT-404",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": 91,
+          "prevAvg": 89,
+          "classAvg": 77,
+          "classMin": 55,
+          "classMax": 94,
+          "rankLabel": "2 / 28",
+          "comment": "Rapports de laboratoire exemplaires : précision des mesures, schémas normalisés impeccables et analyse critique rigoureuse.",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": 90
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": 92
+            }
+          ],
+          "items": [
+            {
+              "id": 301,
+              "title": "Labo concentration",
+              "date": "2026-11-12",
+              "score": 90,
+              "weight": "15%",
+              "type": "Laboratoire",
+              "teacherNote": "Protocole respecté et tableau de données complet."
+            },
+            {
+              "id": 302,
+              "title": "Examen électricité",
+              "date": "2026-12-02",
+              "score": 92,
+              "weight": "30%",
+              "type": "Examen",
+              "teacherNote": "Bonne application de la loi d’Ohm dans les circuits mixtes."
+            }
+          ]
+        },
+        {
+          "code": "HST-404",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": 92,
+          "prevAvg": 90,
+          "classAvg": 81,
+          "classMin": 60,
+          "classMax": 94,
+          "rankLabel": "2 / 28",
+          "comment": "Excellente capacité à croiser plusieurs documents d’époque et à défendre une thèse historique nuancée.",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": 92
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": 93
+            }
+          ],
+          "items": [
+            {
+              "id": 401,
+              "title": "Analyse de sources",
+              "date": "2026-11-18",
+              "score": 91,
+              "weight": "20%",
+              "type": "Analyse",
+              "teacherNote": "Bonne distinction entre point de vue politique et contexte social."
+            },
+            {
+              "id": 402,
+              "title": "Examen 1840–1945",
+              "date": "2026-12-05",
+              "score": 93,
+              "weight": "25%",
+              "type": "Examen",
+              "teacherNote": "Réponses argumentées et repères historiques maîtrisés."
+            }
+          ]
+        },
+        {
+          "code": "ANG-404",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": 95,
+          "prevAvg": 94,
+          "classAvg": 85,
+          "classMin": 66,
+          "classMax": 97,
+          "rankLabel": "1 / 28",
+          "comment": "Outstanding academic writing and persuasive speaking. Ready for enrichment debates next term.",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": 96
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": 94
+            }
+          ],
+          "items": [
+            {
+              "id": 501,
+              "title": "Listening assessment",
+              "date": "2026-11-15",
+              "score": 96,
+              "weight": "20%",
+              "type": "Compréhension",
+              "teacherNote": "Strong grasp of nuance and implicit arguments."
+            },
+            {
+              "id": 502,
+              "title": "Essay draft review",
+              "date": "2026-12-04",
+              "score": 94,
+              "weight": "20%",
+              "type": "Production écrite",
+              "teacherNote": "Well-structured thesis; refine transition connectors."
+            }
+          ]
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "Félicitations du conseil",
+        "directorComment": "Résultats exceptionnels dans l’ensemble des matières. L’entraide dont Sarah fait preuve au sein du groupe 401 est particulièrement appréciée par l’équipe pédagogique.",
+        "promotionNote": "Admissible aux projets d’enrichissement scientifique et littéraire.",
+        "updatedAt": "2026-12-18"
+      },
+      "attendance": [
+        {
+          "id": 1,
+          "date": "2026-11-26",
+          "period": "P2",
+          "subject": "Histoire du Québec",
+          "type": "Absence autorisée",
+          "justified": true,
+          "note": "Compétition régionale de débat"
+        }
+      ]
+    }
   },
   "schedule": [
     {
@@ -178,7 +1145,9 @@
       "time": "12:00",
       "title": "Récupération Mathématiques SN",
       "place": "Local 204",
-      "category": "Soutien"
+      "category": "Soutien",
+      "ownerId": null,
+      "isSchool": true
     },
     {
       "id": 2,
@@ -186,7 +1155,9 @@
       "time": "09:45",
       "title": "Remise — Analyse littéraire ch. 4",
       "place": "Portail",
-      "category": "Échéance"
+      "category": "Échéance",
+      "ownerId": null,
+      "isSchool": true
     },
     {
       "id": 3,
@@ -194,7 +1165,9 @@
       "time": "15:15",
       "title": "Répétition club de théâtre",
       "place": "Auditorium",
-      "category": "Parascolaire"
+      "category": "Parascolaire",
+      "ownerId": null,
+      "isSchool": true
     },
     {
       "id": 4,
@@ -202,7 +1175,9 @@
       "time": "08:15",
       "title": "Examen de synthèse — Sciences",
       "place": "Labo 305",
-      "category": "Examen"
+      "category": "Examen",
+      "ownerId": null,
+      "isSchool": true
     }
   ],
   "assignments": [
@@ -211,50 +1186,80 @@
       "title": "Exercices fonctions quadratiques (p. 112–114)",
       "subject": "Mathématiques SN",
       "due": "2026-12-21",
-      "status": "todo",
+      "statusByUser": {
+        "u-camille": "todo",
+        "u-lucas": "in_progress",
+        "u-sarah": "submitted"
+      },
       "priority": "Haute",
       "weight": "10%",
-      "details": "Compléter les numéros 1 à 14 en détaillant toutes les étapes de factorisation."
+      "details": "Compléter les numéros 1 à 14 en détaillant toutes les étapes de factorisation.",
+      "ownerId": null,
+      "isSchool": true
     },
     {
       "id": 2,
       "title": "Analyse littéraire — Chapitre 4",
       "subject": "Français",
       "due": "2026-12-22",
-      "status": "in_progress",
+      "statusByUser": {
+        "u-camille": "in_progress",
+        "u-lucas": "todo",
+        "u-sarah": "in_progress"
+      },
       "priority": "Haute",
       "weight": "15%",
-      "details": "500 à 600 mots avec deux citations exactes tirées du roman et une conclusion ouverte."
+      "details": "500 à 600 mots avec deux citations exactes tirées du roman et une conclusion ouverte.",
+      "ownerId": null,
+      "isSchool": true
     },
     {
       "id": 3,
       "title": "Rapport de laboratoire : circuits électriques",
       "subject": "Sciences & Tech.",
       "due": "2026-12-18",
-      "status": "submitted",
+      "statusByUser": {
+        "u-camille": "submitted",
+        "u-lucas": "submitted",
+        "u-sarah": "submitted"
+      },
       "priority": "Normale",
       "weight": "20%",
-      "details": "Inclure le tableau de mesures, le schéma normalisé et la source d’erreur principale."
+      "details": "Inclure le tableau de mesures, le schéma normalisé et la source d’erreur principale.",
+      "ownerId": null,
+      "isSchool": true
     },
     {
       "id": 4,
       "title": "Ligne du temps : Révolution tranquille",
       "subject": "Histoire du Québec",
       "due": "2026-12-23",
-      "status": "todo",
+      "statusByUser": {
+        "u-camille": "todo",
+        "u-lucas": "todo",
+        "u-sarah": "in_progress"
+      },
       "priority": "Normale",
       "weight": "10%",
-      "details": "Sélectionner 8 événements majeurs entre 1960 et 1970 et justifier leur impact."
+      "details": "Sélectionner 8 événements majeurs entre 1960 et 1970 et justifier leur impact.",
+      "ownerId": null,
+      "isSchool": true
     },
     {
       "id": 5,
       "title": "Oral presentation draft — Climate solutions",
       "subject": "Anglais enrichi",
       "due": "2026-12-28",
-      "status": "in_progress",
+      "statusByUser": {
+        "u-camille": "in_progress",
+        "u-lucas": "todo",
+        "u-sarah": "submitted"
+      },
       "priority": "Basse",
       "weight": "15%",
-      "details": "Plan structuré de 3 minutes avec vocabulaire technique et supports visuels."
+      "details": "Plan structuré de 3 minutes avec vocabulaire technique et supports visuels.",
+      "ownerId": null,
+      "isSchool": true
     }
   ],
   "resources": [
@@ -265,7 +1270,8 @@
       "type": "PDF",
       "updatedAt": "2026-12-16",
       "teacher": "M. Gagnon",
-      "size": "1.4 Mo"
+      "size": "1.4 Mo",
+      "description": "Synthèse complète des formes générale, canonique et factorisée."
     },
     {
       "id": 2,
@@ -274,7 +1280,8 @@
       "type": "Vidéo",
       "updatedAt": "2026-12-14",
       "teacher": "M. Gagnon",
-      "size": "11 min"
+      "size": "11 min",
+      "description": "Démonstration guidée avec 3 exemples corrigés."
     },
     {
       "id": 3,
@@ -283,7 +1290,8 @@
       "type": "PDF",
       "updatedAt": "2026-12-15",
       "teacher": "Mme Bouchard",
-      "size": "420 Ko"
+      "size": "420 Ko",
+      "description": "Critères de cohérence, citations et qualité de la langue."
     },
     {
       "id": 4,
@@ -292,7 +1300,8 @@
       "type": "Lien",
       "updatedAt": "2026-12-11",
       "teacher": "Mme Lavoie",
-      "size": "Externe"
+      "size": "Externe",
+      "description": "Outil interactif pour vérifier la loi d’Ohm."
     },
     {
       "id": 5,
@@ -301,7 +1310,8 @@
       "type": "PDF",
       "updatedAt": "2026-12-10",
       "teacher": "M. Roy",
-      "size": "3.2 Mo"
+      "size": "3.2 Mo",
+      "description": "Cartes, extraits de discours et chronologie annotée."
     },
     {
       "id": 6,
@@ -310,182 +1320,124 @@
       "type": "Guide",
       "updatedAt": "2026-12-09",
       "teacher": "Mme Patel",
-      "size": "280 Ko"
-    }
-  ],
-  "grades": [
-    {
-      "subject": "Mathématiques SN",
-      "avg": 88,
-      "classAvg": 79,
-      "teacher": "M. Gagnon",
-      "items": [
-        {
-          "title": "Mini-test algèbre",
-          "date": "2026-11-04",
-          "score": 85,
-          "weight": "10%"
-        },
-        {
-          "title": "Examen fonction affine",
-          "date": "2026-11-22",
-          "score": 91,
-          "weight": "25%"
-        },
-        {
-          "title": "Devoir noté #3",
-          "date": "2026-12-08",
-          "score": 87,
-          "weight": "15%"
-        }
-      ]
-    },
-    {
-      "subject": "Français",
-      "avg": 91,
-      "classAvg": 82,
-      "teacher": "Mme Bouchard",
-      "items": [
-        {
-          "title": "Compréhension de lecture",
-          "date": "2026-11-10",
-          "score": 94,
-          "weight": "20%"
-        },
-        {
-          "title": "Production écrite #1",
-          "date": "2026-11-28",
-          "score": 89,
-          "weight": "25%"
-        },
-        {
-          "title": "Exposé oral",
-          "date": "2026-12-11",
-          "score": 90,
-          "weight": "15%"
-        }
-      ]
-    },
-    {
-      "subject": "Sciences & Tech.",
-      "avg": 84,
-      "classAvg": 77,
-      "teacher": "Mme Lavoie",
-      "items": [
-        {
-          "title": "Labo concentration",
-          "date": "2026-11-12",
-          "score": 82,
-          "weight": "15%"
-        },
-        {
-          "title": "Examen électricité",
-          "date": "2026-12-02",
-          "score": 86,
-          "weight": "30%"
-        }
-      ]
-    },
-    {
-      "subject": "Histoire du Québec",
-      "avg": 89,
-      "classAvg": 81,
-      "teacher": "M. Roy",
-      "items": [
-        {
-          "title": "Analyse de sources",
-          "date": "2026-11-18",
-          "score": 88,
-          "weight": "20%"
-        },
-        {
-          "title": "Examen 1840–1945",
-          "date": "2026-12-05",
-          "score": 90,
-          "weight": "25%"
-        }
-      ]
-    },
-    {
-      "subject": "Anglais enrichi",
-      "avg": 93,
-      "classAvg": 85,
-      "teacher": "Mme Patel",
-      "items": [
-        {
-          "title": "Listening assessment",
-          "date": "2026-11-15",
-          "score": 95,
-          "weight": "20%"
-        },
-        {
-          "title": "Essay draft review",
-          "date": "2026-12-04",
-          "score": 91,
-          "weight": "20%"
-        }
-      ]
-    }
-  ],
-  "attendance": [
-    {
-      "id": 1,
-      "date": "2026-12-16",
-      "period": "P1",
-      "subject": "Mathématiques SN",
-      "type": "Retard (6 min)",
-      "justified": true,
-      "note": "Transport scolaire retardé"
-    },
-    {
-      "id": 2,
-      "date": "2026-12-09",
-      "period": "Journée",
-      "subject": "Toutes les matières",
-      "type": "Absence maladie",
-      "justified": true,
-      "note": "Motif transmis par répondant"
-    },
-    {
-      "id": 3,
-      "date": "2026-12-02",
-      "period": "P3",
-      "subject": "Sciences & Tech.",
-      "type": "Retard (3 min)",
-      "justified": false,
-      "note": "En attente de justification"
+      "size": "280 Ko",
+      "description": "Liste pratique classée par fonction argumentative."
     }
   ],
   "messages": [
     {
       "id": 1,
-      "folder": "inbox",
-      "from": "Mme Bouchard (Français)",
+      "fromId": "staff-bouchard",
+      "from": "Mme Sophie Bouchard",
+      "fromRole": "Enseignant · Français",
+      "fromEmail": "s.bouchard@ecoleha.qc.ca",
+      "toId": "u-camille",
       "to": "Camille Tremblay",
-      "subject": "Consignes pour l’analyse littéraire",
+      "toRole": "Élève · Gr. 402",
+      "subject": "Consignes pour l’analyse littéraire — Chapitre 4",
+      "category": "Académique",
+      "priority": "Haute",
       "date": "2026-12-18 14:20",
-      "body": "Bonjour Camille,\n\nN’oublie pas d’ajouter deux citations tirées du chapitre 4 dans ton développement et de vérifier la mise en page des références avant mardi matin.\n\nBonne fin de semaine,",
-      "unread": true
+      "reference": {
+        "type": "assignment",
+        "label": "Devoir : Analyse littéraire — Chapitre 4 (22 déc.)"
+      },
+      "body": "Bonjour Camille,\n\nN’oublie pas d’ajouter deux citations exactes tirées du chapitre 4 dans ton développement et de vérifier la mise en page des références avant mardi matin.\n\nJe reste disponible à la pause de midi si tu souhaites faire valider ton plan d’introduction.",
+      "readBy": [
+        "staff-bouchard"
+      ],
+      "starredBy": [
+        "u-camille"
+      ],
+      "archivedBy": [],
+      "replies": [
+        {
+          "id": 101,
+          "fromId": "u-camille",
+          "from": "Camille Tremblay",
+          "fromRole": "Élève · Gr. 402",
+          "date": "2026-12-18 16:05",
+          "body": "Merci beaucoup Mme Bouchard ! J’ai déjà intégré mes deux citations et je vais relire ma conclusion ce soir avant le dépôt."
+        }
+      ]
     },
     {
       "id": 2,
-      "folder": "inbox",
-      "from": "M. Gagnon (Mathématiques)",
+      "fromId": "staff-gagnon",
+      "from": "M. Marc Gagnon",
+      "fromRole": "Enseignant · Mathématiques SN",
+      "fromEmail": "m.gagnon@ecoleha.qc.ca",
+      "toId": "u-camille",
       "to": "Camille Tremblay",
+      "toRole": "Élève · Gr. 402",
       "subject": "Récupération avant l’examen de janvier",
+      "category": "Rappel",
+      "priority": "Normale",
       "date": "2026-12-17 09:45",
-      "body": "Une séance de récupération aura lieu lundi midi au local 204 pour réviser la factorisation et le sommet de la parabole. Apporte ton cahier d’exercices.",
-      "unread": true
+      "reference": {
+        "type": "event",
+        "label": "Agenda : Récupération Mathématiques SN — 21 déc. 12:00"
+      },
+      "body": "Bonjour,\n\nUne séance de récupération aura lieu lundi midi au local 204 pour réviser la factorisation, la forme canonique et le sommet de la parabole. Apporte ton cahier d’exercices et tes questions ciblées.",
+      "readBy": [
+        "staff-gagnon"
+      ],
+      "starredBy": [],
+      "archivedBy": [],
+      "replies": []
     },
     {
       "id": 3,
-      "folder": "inbox",
-      "from": "Direction — École HA",
+      "fromId": "u-dir",
+      "from": "Marc-Antoine Pelletier",
+      "fromRole": "Directeur — École HA",
+      "fromEmail": "directeur@ecoleha.qc.ca",
+      "toId": "ALL",
       "to": "Tous les élèves Sec. 4",
-      "subject": "Horaire spécial de la dernière semaine",
+      "toRole": "Diffusion générale",
+      "subject": "Horaire spécial de la dernière semaine avant le congé",
+      "category": "Administratif",
+      "priority": "Haute",
       "date": "2026-12-15 16:00",
-      "body": "Veuillez noter que les casiers devront être vidés au plus tard le mercredi 23 décembre à 15 h 15.",
-      "unread": false
+      "reference": {
+        "type": "announcement",
+        "label": "Communiqué : Début du congé d’hiver"
+      },
+      "body": "Chers élèves,\n\nVeuillez noter que les casiers devront être entièrement vidés et nettoyés au plus tard le mercredi 23 décembre à 15 h 15. Les cours reprendront le jeudi 7 janvier 2027 selon l’horaire du jour 2.\n\nJe vous souhaite un excellent repos et de très belles fêtes.",
+      "readBy": [
+        "u-dir",
+        "u-camille"
+      ],
+      "starredBy": [],
+      "archivedBy": [],
+      "replies": []
+    },
+    {
+      "id": 4,
+      "fromId": "u-lucas",
+      "from": "Lucas Gauthier",
+      "fromRole": "Élève · Gr. 402",
+      "fromEmail": "lucas.gauthier@ecoleha.qc.ca",
+      "toId": "u-dir",
+      "to": "Marc-Antoine Pelletier",
+      "toRole": "Directeur — École HA",
+      "subject": "Justification de mon retard du 14 décembre",
+      "category": "Suivi",
+      "priority": "Normale",
+      "date": "2026-12-16 11:12",
+      "reference": {
+        "type": "attendance",
+        "label": "Assiduité : Retard (12 min) — 14 déc."
+      },
+      "body": "Bonjour M. Pelletier,\n\nMes parents ont envoyé ce matin un courriel au secrétariat concernant le retard de lundi causé par une panne d’autobus sur la ligne 14. Pouvez-vous confirmer que la mention sera mise à jour ?",
+      "readBy": [
+        "u-lucas"
+      ],
+      "starredBy": [
+        "u-dir"
+      ],
+      "archivedBy": [],
+      "replies": []
     }
   ],
   "notes": [
@@ -495,7 +1447,8 @@
       "tag": "Examen",
       "content": "Formule quadratique, sommet de la parabole (h, k), axe de symétrie et discriminant b² - 4ac.",
       "pinned": true,
-      "updatedAt": "2026-12-18"
+      "updatedAt": "2026-12-18",
+      "ownerId": "u-camille"
     },
     {
       "id": 2,
@@ -503,7 +1456,8 @@
       "tag": "Rappel",
       "content": "Apporter sarrau, lunettes de sécurité et cahier quadrillé pour la séance de mardi.",
       "pinned": false,
-      "updatedAt": "2026-12-17"
+      "updatedAt": "2026-12-17",
+      "ownerId": "u-camille"
     },
     {
       "id": 3,
@@ -511,7 +1465,8 @@
       "tag": "Projet",
       "content": "Énergies solaires urbaines, toits verts à Montréal, pistes cyclables quatre saisons.",
       "pinned": false,
-      "updatedAt": "2026-12-14"
+      "updatedAt": "2026-12-14",
+      "ownerId": "u-camille"
     }
   ],
   "announcements": [
@@ -521,7 +1476,8 @@
       "author": "Direction",
       "category": "Vie scolaire",
       "title": "Début du congé d’hiver",
-      "body": "Les cours se terminent le mercredi 23 décembre à 15 h 00. La rentrée aura lieu le jeudi 7 janvier 2027 selon le jour 2."
+      "body": "Les cours se terminent le mercredi 23 décembre à 15 h 00. La rentrée aura lieu le jeudi 7 janvier 2027 selon le jour 2.",
+      "priority": "Normale"
     },
     {
       "id": 2,
@@ -529,7 +1485,8 @@
       "author": "Bibliothèque",
       "category": "Ressources",
       "title": "Prolongation des prêts de livres",
-      "body": "Tous les romans empruntés avant le congé sont automatiquement prolongés jusqu’au 15 janvier 2027."
+      "body": "Tous les romans empruntés avant le congé sont automatiquement prolongés jusqu’au 15 janvier 2027.",
+      "priority": "Normale"
     }
   ]
 }
