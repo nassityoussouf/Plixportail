@@ -244,7 +244,10 @@
             <div class="profile-grade" id="user-meta">École HA</div>
           </div>
         </div>
-        <button type="button" id="logout-btn" class="logout-btn">Se déconnecter</button>
+        <div class="rail-footer-actions">
+          <button type="button" id="change-own-pw-btn" class="rail-secondary-btn">Mon mot de passe</button>
+          <button type="button" id="logout-btn" class="logout-btn">Se déconnecter</button>
+        </div>
       </div>
     </aside>
 
@@ -272,6 +275,39 @@
         <section id="view-root" class="view-root"></section>
       </div>
     </main>
+  </div>
+
+  <!-- Modale changement / réinitialisation de mot de passe -->
+  <div id="password-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pw-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" id="pw-modal-eyebrow">Sécurité du compte</div>
+          <h2 id="pw-modal-title">Changer le mot de passe</h2>
+        </div>
+        <button type="button" class="modal-close" id="pw-modal-close" aria-label="Fermer">×</button>
+      </div>
+      <p id="pw-modal-desc" class="modal-note"></p>
+      <div id="pw-modal-alert" class="auth-alert" role="alert" hidden></div>
+      <form id="pw-modal-form" class="auth-form">
+        <div class="field" id="pw-current-wrap">
+          <label for="pw-current-input">Mot de passe actuel</label>
+          <input id="pw-current-input" name="currentPassword" type="password" autocomplete="current-password" placeholder="Votre mot de passe actuel" />
+        </div>
+        <div class="field">
+          <label for="pw-new-input">Nouveau mot de passe</label>
+          <input id="pw-new-input" name="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Minimum 6 caractères" required />
+        </div>
+        <div class="field">
+          <label for="pw-confirm-input">Confirmer le nouveau mot de passe</label>
+          <input id="pw-confirm-input" name="confirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Retapez le nouveau mot de passe" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="pw-modal-cancel">Annuler</button>
+          <button type="submit" class="btn" id="pw-modal-submit">Enregistrer</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <div id="toast" class="toast" hidden></div>

@@ -84,13 +84,32 @@ function createSession(userId) {
   return token;
 }
 
+function invalidateUserSessions(userId, keepToken = null) {
+  for (const [token, session] of sessions.entries()) {
+    if (session.userId === userId && token !== keepToken) {
+      sessions.delete(token);
+    }
+  }
+}
+
+function roleLabelFor(user) {
+  if (!user) return '';
+  if (user.role === 'directeur') return 'Directeur — École HA';
+  if (user.role === 'enseignant') return `Enseignant · ${user.subject || user.title || 'École HA'}`;
+  return `Élève · ${user.grade || 'École HA'}`;
+}
+
 function sanitizeUser(u) {
+  const defaultTitle = u.role === 'directeur'
+    ? 'Directeur de l’école'
+    : (u.role === 'enseignant' ? `Enseignant — ${u.subject || ''}`.trim() : 'Élève');
   return {
     id: u.id,
     email: u.email,
     name: u.name,
     role: u.role,
-    title: u.title || (u.role === 'directeur' ? 'Directeur de l’école' : 'Élève'),
+    title: u.title || defaultTitle,
+    subject: u.subject || '',
     grade: u.grade || '',
     cycle: u.cycle || '',
     homeroom: u.homeroom || '',
@@ -102,6 +121,7 @@ function sanitizeUser(u) {
 }
 
 function computeMention(avg) {
+  if (avg === null || avg === undefined || !Number.isFinite(Number(avg))) return 'En attente de notes';
   if (avg >= 90) return 'Félicitations du conseil';
   if (avg >= 85) return 'Tableau d’honneur';
   if (avg >= 75) return 'Mention très bien';
@@ -111,27 +131,70 @@ function computeMention(avg) {
 
 function recalcSubjectAvg(subjectObj) {
   const items = Array.isArray(subjectObj.items) ? subjectObj.items : [];
-  if (!items.length) return subjectObj.avg ?? 0;
   let weightedSum = 0;
   let weightTotal = 0;
+  let fallbackSum = 0;
+  let fallbackCount = 0;
   for (const it of items) {
-    const w = parseWeight(it.weight);
+    if (it.score === null || it.score === undefined || it.score === '') continue;
     const score = Number(it.score);
-    if (Number.isFinite(score) && w > 0) {
+    if (!Number.isFinite(score)) continue;
+    fallbackSum += score;
+    fallbackCount += 1;
+    const w = parseWeight(it.weight);
+    if (w > 0) {
       weightedSum += score * w;
       weightTotal += w;
     }
   }
+  if (fallbackCount === 0) {
+    subjectObj.avg = null;
+    return null;
+  }
   const avg = weightTotal > 0
-    ? Math.round(weightedSum / weightTotal)
-    : Math.round(items.reduce((s, it) => s + (Number(it.score) || 0), 0) / items.length);
-  subjectObj.avg = Math.max(0, Math.min(100, avg));
+    ? Math.round((weightedSum / weightTotal) * 10) / 10
+    : Math.round((fallbackSum / fallbackCount) * 10) / 10;
+  subjectObj.avg = Math.max(0, Math.min(100, Math.round(avg)));
   return subjectObj.avg;
 }
 
 function overallAvgOf(grades = []) {
-  if (!grades.length) return 0;
-  return Math.round(grades.reduce((s, g) => s + (Number(g.avg) || 0), 0) / grades.length);
+  const scored = grades.map(g => g.avg).filter(v => v !== null && v !== undefined && Number.isFinite(Number(v)));
+  if (!scored.length) return null;
+  return Math.round(scored.reduce((s, v) => s + Number(v), 0) / scored.length);
+}
+
+function recomputeClassStats(db, subjectName) {
+  const studentUsers = db.users.filter(u => u.role === 'eleve');
+  const avgs = [];
+  for (const u of studentUsers) {
+    const sd = db.studentData[u.id];
+    if (!sd || !Array.isArray(sd.grades)) continue;
+    const subj = sd.grades.find(g => g.subject === subjectName);
+    if (!subj) continue;
+    const avg = recalcSubjectAvg(subj);
+    if (avg !== null) avgs.push({ userId: u.id, avg });
+    if (sd.reportMeta) {
+      sd.reportMeta.mention = computeMention(overallAvgOf(sd.grades));
+    }
+  }
+  const values = avgs.map(x => x.avg);
+  const classAvg = values.length ? Math.round(values.reduce((s, v) => s + v, 0) / values.length) : null;
+  const classMin = values.length ? Math.min(...values) : null;
+  const classMax = values.length ? Math.max(...values) : null;
+
+  const sortedDesc = [...avgs].sort((a, b) => b.avg - a.avg);
+  for (const u of studentUsers) {
+    const sd = db.studentData[u.id];
+    if (!sd || !Array.isArray(sd.grades)) continue;
+    const subj = sd.grades.find(g => g.subject === subjectName);
+    if (!subj) continue;
+    subj.classAvg = classAvg;
+    subj.classMin = classMin;
+    subj.classMax = classMax;
+    const rankIdx = sortedDesc.findIndex(x => x.userId === u.id);
+    subj.rankLabel = rankIdx !== -1 ? `${rankIdx + 1} / ${sortedDesc.length}` : '—';
+  }
 }
 
 // --- Données par défaut (École HA) ---
@@ -166,6 +229,84 @@ const DEFAULT_STAFF = [
   { id: 'staff-lavoie', name: 'Mme Julie Lavoie', role: 'enseignant', title: 'Sciences & Tech.', email: 'j.lavoie@ecoleha.qc.ca' },
   { id: 'staff-roy', name: 'M. François Roy', role: 'enseignant', title: 'Histoire du Québec', email: 'f.roy@ecoleha.qc.ca' },
   { id: 'staff-patel', name: 'Mme Ananya Patel', role: 'enseignant', title: 'Anglais enrichi', email: 'a.patel@ecoleha.qc.ca' }
+];
+
+const DEFAULT_TEACHER_USERS = [
+  {
+    id: 'staff-gagnon',
+    email: 'm.gagnon@ecoleha.qc.ca',
+    name: 'M. Marc Gagnon',
+    role: 'enseignant',
+    title: 'Enseignant — Mathématiques SN',
+    subject: 'Mathématiques SN',
+    grade: 'Corps enseignant · 2e cycle',
+    cycle: '2e cycle',
+    homeroom: 'Local 204',
+    tutor: 'Tuteur Gr. 402',
+    code: 'ENS-MG1',
+    initials: 'MG',
+    passwordHash: null
+  },
+  {
+    id: 'staff-bouchard',
+    email: 's.bouchard@ecoleha.qc.ca',
+    name: 'Mme Sophie Bouchard',
+    role: 'enseignant',
+    title: 'Enseignante — Français',
+    subject: 'Français',
+    grade: 'Corps enseignant · 2e cycle',
+    cycle: '2e cycle',
+    homeroom: 'Local 112',
+    tutor: 'Tutrice Gr. 401',
+    code: 'ENS-SB2',
+    initials: 'SB',
+    passwordHash: null
+  },
+  {
+    id: 'staff-lavoie',
+    email: 'j.lavoie@ecoleha.qc.ca',
+    name: 'Mme Julie Lavoie',
+    role: 'enseignant',
+    title: 'Enseignante — Sciences & Tech.',
+    subject: 'Sciences & Tech.',
+    grade: 'Corps enseignant · 2e cycle',
+    cycle: '2e cycle',
+    homeroom: 'Labo 305',
+    tutor: 'Laboratoires',
+    code: 'ENS-JL3',
+    initials: 'JL',
+    passwordHash: null
+  },
+  {
+    id: 'staff-roy',
+    email: 'f.roy@ecoleha.qc.ca',
+    name: 'M. François Roy',
+    role: 'enseignant',
+    title: 'Enseignant — Histoire du Québec',
+    subject: 'Histoire du Québec',
+    grade: 'Corps enseignant · 2e cycle',
+    cycle: '2e cycle',
+    homeroom: 'Local 218',
+    tutor: 'Sciences humaines',
+    code: 'ENS-FR4',
+    initials: 'FR',
+    passwordHash: null
+  },
+  {
+    id: 'staff-patel',
+    email: 'a.patel@ecoleha.qc.ca',
+    name: 'Mme Ananya Patel',
+    role: 'enseignant',
+    title: 'Enseignante — Anglais enrichi',
+    subject: 'Anglais enrichi',
+    grade: 'Corps enseignant · 2e cycle',
+    cycle: '2e cycle',
+    homeroom: 'Local 109',
+    tutor: 'Langues',
+    code: 'ENS-AP5',
+    initials: 'AP',
+    passwordHash: null
+  }
 ];
 
 function buildDefaultGradesTemplate(preset = 'camille') {
@@ -315,18 +456,168 @@ function buildDefaultGradesTemplate(preset = 'camille') {
   ];
 }
 
+function buildBlankGradesTemplate() {
+  return [
+    {
+      code: 'MAT-401',
+      subject: 'Mathématiques SN',
+      teacher: 'M. Gagnon',
+      teacherEmail: 'm.gagnon@ecoleha.qc.ca',
+      credits: '6 unités',
+      weightTerm: '20%',
+      avg: null,
+      prevAvg: null,
+      classAvg: null,
+      classMin: null,
+      classMax: null,
+      rankLabel: '—',
+      comment: '',
+      competencies: [
+        { name: 'Résoudre une situation-problème', weight: '30%', score: null },
+        { name: 'Déployer un raisonnement mathématique', weight: '70%', score: null }
+      ],
+      items: []
+    },
+    {
+      code: 'FRA-401',
+      subject: 'Français',
+      teacher: 'Mme Bouchard',
+      teacherEmail: 's.bouchard@ecoleha.qc.ca',
+      credits: '6 unités',
+      weightTerm: '20%',
+      avg: null,
+      prevAvg: null,
+      classAvg: null,
+      classMin: null,
+      classMax: null,
+      rankLabel: '—',
+      comment: '',
+      competencies: [
+        { name: 'Lire et apprécier des textes variés', weight: '40%', score: null },
+        { name: 'Écrire des textes variés', weight: '40%', score: null },
+        { name: 'Communiquer oralement', weight: '20%', score: null }
+      ],
+      items: []
+    },
+    {
+      code: 'SCT-401',
+      subject: 'Sciences & Tech.',
+      teacher: 'Mme Lavoie',
+      teacherEmail: 'j.lavoie@ecoleha.qc.ca',
+      credits: '4 unités',
+      weightTerm: '20%',
+      avg: null,
+      prevAvg: null,
+      classAvg: null,
+      classMin: null,
+      classMax: null,
+      rankLabel: '—',
+      comment: '',
+      competencies: [
+        { name: 'Chercher des réponses (labo)', weight: '40%', score: null },
+        { name: 'Mettre à profit ses connaissances', weight: '60%', score: null }
+      ],
+      items: []
+    },
+    {
+      code: 'HST-401',
+      subject: 'Histoire du Québec',
+      teacher: 'M. Roy',
+      teacherEmail: 'f.roy@ecoleha.qc.ca',
+      credits: '4 unités',
+      weightTerm: '20%',
+      avg: null,
+      prevAvg: null,
+      classAvg: null,
+      classMin: null,
+      classMax: null,
+      rankLabel: '—',
+      comment: '',
+      competencies: [
+        { name: 'Caractériser une période', weight: '50%', score: null },
+        { name: 'Interpréter une réalité sociale', weight: '50%', score: null }
+      ],
+      items: []
+    },
+    {
+      code: 'ANG-401',
+      subject: 'Anglais enrichi',
+      teacher: 'Mme Patel',
+      teacherEmail: 'a.patel@ecoleha.qc.ca',
+      credits: '4 unités',
+      weightTerm: '20%',
+      avg: null,
+      prevAvg: null,
+      classAvg: null,
+      classMin: null,
+      classMax: null,
+      rankLabel: '—',
+      comment: '',
+      competencies: [
+        { name: 'Interacts orally in English', weight: '40%', score: null },
+        { name: 'Reinvests understanding & writes', weight: '60%', score: null }
+      ],
+      items: []
+    }
+  ];
+}
+
+const DEFAULT_CLASS_401_STUDENTS = [
+  { id: 'u-camille', name: 'Camille Tremblay', email: 'camille.tremblay@ecoleha.qc.ca', code: '401-01', initials: 'CT' },
+  { id: 'u-lucas', name: 'Lucas Gauthier', email: 'lucas.gauthier@ecoleha.qc.ca', code: '401-02', initials: 'LG' },
+  { id: 'u-sarah', name: 'Sarah Benali', email: 'sarah.benali@ecoleha.qc.ca', code: '401-03', initials: 'SB' },
+  { id: 'u-401-04', name: 'Antoine Bouchard', email: 'antoine.bouchard@ecoleha.qc.ca', code: '401-04', initials: 'AB' },
+  { id: 'u-401-05', name: 'Léa Pelletier', email: 'lea.pelletier@ecoleha.qc.ca', code: '401-05', initials: 'LP' },
+  { id: 'u-401-06', name: 'Félix Fortin', email: 'felix.fortin@ecoleha.qc.ca', code: '401-06', initials: 'FF' },
+  { id: 'u-401-07', name: 'Chloé Morin', email: 'chloe.morin@ecoleha.qc.ca', code: '401-07', initials: 'CM' },
+  { id: 'u-401-08', name: 'Gabriel Côté', email: 'gabriel.cote@ecoleha.qc.ca', code: '401-08', initials: 'GC' },
+  { id: 'u-401-09', name: 'Jade Lavoie', email: 'jade.lavoie@ecoleha.qc.ca', code: '401-09', initials: 'JL' },
+  { id: 'u-401-10', name: 'Raphaël Gagné', email: 'raphael.gagne@ecoleha.qc.ca', code: '401-10', initials: 'RG' },
+  { id: 'u-401-11', name: 'Zoé Bélanger', email: 'zoe.belanger@ecoleha.qc.ca', code: '401-11', initials: 'ZB' },
+  { id: 'u-401-12', name: 'Nathan Lefebvre', email: 'nathan.lefebvre@ecoleha.qc.ca', code: '401-12', initials: 'NL' },
+  { id: 'u-401-13', name: 'Emma Girard', email: 'emma.girard@ecoleha.qc.ca', code: '401-13', initials: 'EG' },
+  { id: 'u-401-14', name: 'Olivier Poirier', email: 'olivier.poirier@ecoleha.qc.ca', code: '401-14', initials: 'OP' },
+  { id: 'u-401-15', name: 'Florence Ouellet', email: 'florence.ouellet@ecoleha.qc.ca', code: '401-15', initials: 'FO' },
+  { id: 'u-401-16', name: 'Thomas Bergeron', email: 'thomas.bergeron@ecoleha.qc.ca', code: '401-16', initials: 'TB' },
+  { id: 'u-401-17', name: 'Maya Deschamps', email: 'maya.deschamps@ecoleha.qc.ca', code: '401-17', initials: 'MD' },
+  { id: 'u-401-18', name: 'Samuel Richard', email: 'samuel.richard@ecoleha.qc.ca', code: '401-18', initials: 'SR' },
+  { id: 'u-401-19', name: 'Rosalie Arsenault', email: 'rosalie.arsenault@ecoleha.qc.ca', code: '401-19', initials: 'RA' },
+  { id: 'u-401-20', name: 'Mathis Lemieux', email: 'mathis.lemieux@ecoleha.qc.ca', code: '401-20', initials: 'ML' }
+];
+
+function makeClass401User(s) {
+  return {
+    id: s.id,
+    email: s.email,
+    name: s.name,
+    role: 'eleve',
+    title: 'Élève',
+    grade: 'Secondaire 4 — Groupe 401',
+    cycle: '2e cycle',
+    homeroom: 'Local 204',
+    tutor: 'Mme Sophie Bouchard',
+    code: s.code,
+    initials: s.initials,
+    passwordHash: null
+  };
+}
+
+function makeBlankStudentRecord(term = 'Étape 2 · 2026–2027') {
+  return {
+    grades: buildBlankGradesTemplate(),
+    reportMeta: {
+      term,
+      mention: 'En attente de notes',
+      directorComment: '',
+      promotionNote: 'Parcours régulier — Aucune évaluation saisie pour le moment.',
+      updatedAt: todayDate()
+    },
+    attendance: []
+  };
+}
+
 function createFreshGradesForNewStudent() {
-  return buildDefaultGradesTemplate('lucas').map(g => ({
-    ...g,
-    avg: 80,
-    prevAvg: 78,
-    rankLabel: 'En cours',
-    comment: 'Dossier nouvellement créé — les appréciations détaillées seront ajoutées par l’équipe enseignante.',
-    competencies: g.competencies.map(c => ({ ...c, score: 80 })),
-    items: [
-      { id: Math.floor(Math.random() * 90000) + 1000, title: 'Évaluation diagnostique', date: todayDate(), score: 80, weight: '100%', type: 'Évaluation initiale', teacherNote: 'Note initiale de référence.' }
-    ]
-  }));
+  return buildBlankGradesTemplate();
 }
 
 function buildDefaultDb() {
@@ -345,94 +636,14 @@ function buildDefaultDb() {
       initials: 'MP',
       passwordHash: null
     },
-    {
-      id: 'u-camille',
-      email: 'camille.tremblay@ecoleha.qc.ca',
-      name: 'Camille Tremblay',
-      role: 'eleve',
-      title: 'Élève',
-      grade: 'Secondaire 4 — Groupe 402',
-      cycle: '2e cycle',
-      homeroom: 'Local 204',
-      tutor: 'M. Marc Gagnon',
-      code: 'CT-402',
-      initials: 'CT',
-      passwordHash: null
-    },
-    {
-      id: 'u-lucas',
-      email: 'lucas.gauthier@ecoleha.qc.ca',
-      name: 'Lucas Gauthier',
-      role: 'eleve',
-      title: 'Élève',
-      grade: 'Secondaire 4 — Groupe 402',
-      cycle: '2e cycle',
-      homeroom: 'Local 204',
-      tutor: 'M. Marc Gagnon',
-      code: 'LG-402',
-      initials: 'LG',
-      passwordHash: null
-    },
-    {
-      id: 'u-sarah',
-      email: 'sarah.benali@ecoleha.qc.ca',
-      name: 'Sarah Benali',
-      role: 'eleve',
-      title: 'Élève',
-      grade: 'Secondaire 4 — Groupe 401',
-      cycle: '2e cycle',
-      homeroom: 'Local 206',
-      tutor: 'Mme Sophie Bouchard',
-      code: 'SB-401',
-      initials: 'SB',
-      passwordHash: null
-    }
+    ...DEFAULT_CLASS_401_STUDENTS.map(makeClass401User),
+    ...DEFAULT_TEACHER_USERS.map(t => ({ ...t }))
   ];
 
-  const studentData = {
-    'u-camille': {
-      grades: buildDefaultGradesTemplate('camille'),
-      reportMeta: {
-        term: 'Étape 2 · 2026–2027',
-        mention: 'Tableau d’honneur',
-        directorComment: 'Très belle étape pour Camille. Le travail est régulier, l’attitude en classe est exemplaire et la progression en sciences confirme son sérieux. Poursuivre sur cette lancée en vue des examens de fin d’année.',
-        promotionNote: 'Parcours régulier — En bonne voie pour la réussite du cycle.',
-        updatedAt: '2026-12-18'
-      },
-      attendance: [
-        { id: 1, date: '2026-12-16', period: 'P1', subject: 'Mathématiques SN', type: 'Retard (6 min)', justified: true, note: 'Transport scolaire retardé' },
-        { id: 2, date: '2026-12-09', period: 'Journée', subject: 'Toutes les matières', type: 'Absence maladie', justified: true, note: 'Motif transmis par répondant' },
-        { id: 3, date: '2026-12-02', period: 'P3', subject: 'Sciences & Tech.', type: 'Retard (3 min)', justified: false, note: 'En attente de justification' }
-      ]
-    },
-    'u-lucas': {
-      grades: buildDefaultGradesTemplate('lucas'),
-      reportMeta: {
-        term: 'Étape 2 · 2026–2027',
-        mention: 'Mention très bien',
-        directorComment: 'Lucas affiche une progression encourageante en mathématiques et en histoire. Maintenir la présence aux séances de récupération du lundi midi permettra de consolider les bases en sciences.',
-        promotionNote: 'Suivi léger recommandé en mathématiques SN et sciences.',
-        updatedAt: '2026-12-17'
-      },
-      attendance: [
-        { id: 1, date: '2026-12-14', period: 'P1', subject: 'Mathématiques SN', type: 'Retard (12 min)', justified: false, note: 'En attente de justification parentale' },
-        { id: 2, date: '2026-12-04', period: 'Après-midi', subject: 'Français / Sciences', type: 'Absence autorisée', justified: true, note: 'Rendez-vous médical' }
-      ]
-    },
-    'u-sarah': {
-      grades: buildDefaultGradesTemplate('sarah'),
-      reportMeta: {
-        term: 'Étape 2 · 2026–2027',
-        mention: 'Félicitations du conseil',
-        directorComment: 'Résultats exceptionnels dans l’ensemble des matières. L’entraide dont Sarah fait preuve au sein du groupe 401 est particulièrement appréciée par l’équipe pédagogique.',
-        promotionNote: 'Admissible aux projets d’enrichissement scientifique et littéraire.',
-        updatedAt: '2026-12-18'
-      },
-      attendance: [
-        { id: 1, date: '2026-11-26', period: 'P2', subject: 'Histoire du Québec', type: 'Absence autorisée', justified: true, note: 'Compétition régionale de débat' }
-      ]
-    }
-  };
+  const studentData = {};
+  for (const s of DEFAULT_CLASS_401_STUDENTS) {
+    studentData[s.id] = makeBlankStudentRecord('Étape 2 · 2026–2027');
+  }
 
   const messages = [
     {
@@ -447,8 +658,12 @@ function buildDefaultDb() {
       subject: 'Consignes pour l’analyse littéraire — Chapitre 4',
       category: 'Académique',
       priority: 'Haute',
+      status: 'open',
       date: '2026-12-18 14:20',
       reference: { type: 'assignment', label: 'Devoir : Analyse littéraire — Chapitre 4 (22 déc.)' },
+      attachments: [
+        { name: 'grille_evaluation_ch4.pdf', size: '420 Ko', kind: 'PDF' }
+      ],
       body: 'Bonjour Camille,\n\nN’oublie pas d’ajouter deux citations exactes tirées du chapitre 4 dans ton développement et de vérifier la mise en page des références avant mardi matin.\n\nJe reste disponible à la pause de midi si tu souhaites faire valider ton plan d’introduction.',
       readBy: ['staff-bouchard'],
       starredBy: ['u-camille'],
@@ -476,8 +691,10 @@ function buildDefaultDb() {
       subject: 'Récupération avant l’examen de janvier',
       category: 'Rappel',
       priority: 'Normale',
+      status: 'pending',
       date: '2026-12-17 09:45',
       reference: { type: 'event', label: 'Agenda : Récupération Mathématiques SN — 21 déc. 12:00' },
+      attachments: [],
       body: 'Bonjour,\n\nUne séance de récupération aura lieu lundi midi au local 204 pour réviser la factorisation, la forme canonique et le sommet de la parabole. Apporte ton cahier d’exercices et tes questions ciblées.',
       readBy: ['staff-gagnon'],
       starredBy: [],
@@ -496,8 +713,12 @@ function buildDefaultDb() {
       subject: 'Horaire spécial de la dernière semaine avant le congé',
       category: 'Administratif',
       priority: 'Haute',
+      status: 'open',
       date: '2026-12-15 16:00',
       reference: { type: 'announcement', label: 'Communiqué : Début du congé d’hiver' },
+      attachments: [
+        { name: 'horaire_special_decembre.pdf', size: '185 Ko', kind: 'PDF' }
+      ],
       body: 'Chers élèves,\n\nVeuillez noter que les casiers devront être entièrement vidés et nettoyés au plus tard le mercredi 23 décembre à 15 h 15. Les cours reprendront le jeudi 7 janvier 2027 selon l’horaire du jour 2.\n\nJe vous souhaite un excellent repos et de très belles fêtes.',
       readBy: ['u-dir', 'u-camille'],
       starredBy: [],
@@ -516,8 +737,10 @@ function buildDefaultDb() {
       subject: 'Justification de mon retard du 14 décembre',
       category: 'Suivi',
       priority: 'Normale',
+      status: 'pending',
       date: '2026-12-16 11:12',
       reference: { type: 'attendance', label: 'Assiduité : Retard (12 min) — 14 déc.' },
+      attachments: [],
       body: 'Bonjour M. Pelletier,\n\nMes parents ont envoyé ce matin un courriel au secrétariat concernant le retard de lundi causé par une panne d’autobus sur la ligne 14. Pouvez-vous confirmer que la mention sera mise à jour ?',
       readBy: ['u-lucas'],
       starredBy: ['u-dir'],
@@ -568,7 +791,9 @@ function buildDefaultDb() {
     announcements: [
       { id: 1, date: '2026-12-18', author: 'Marc-Antoine Pelletier (Direction)', category: 'Vie scolaire', priority: 'Importante', title: 'Début du congé d’hiver', body: 'Les cours se terminent le mercredi 23 décembre à 15 h 00. La rentrée aura lieu le jeudi 7 janvier 2027 selon l’horaire du jour 2.' },
       { id: 2, date: '2026-12-16', author: 'Bibliothèque', category: 'Ressources', priority: 'Normale', title: 'Prolongation des prêts de livres', body: 'Tous les romans empruntés avant le congé sont automatiquement prolongés jusqu’au 15 janvier 2027.' }
-    ]
+    ],
+    tests: [],
+    schemaVersion: 2
   };
 }
 
@@ -591,6 +816,90 @@ function readDb() {
     }
     fs.writeFileSync(DB_FILE, JSON.stringify(migrated, null, 2), 'utf8');
     return migrated;
+  }
+
+  // Migration incrémentale non destructive : ajouter les comptes enseignants manquants
+  // et les nouveaux champs de messagerie sans écraser les mots de passe existants.
+  let dirty = false;
+  if (!Array.isArray(raw.staff)) {
+    raw.staff = [...DEFAULT_STAFF];
+    dirty = true;
+  }
+  for (const teacher of DEFAULT_TEACHER_USERS) {
+    const exists = raw.users.some(u => u.id === teacher.id || u.email.toLowerCase() === teacher.email.toLowerCase());
+    if (!exists) {
+      raw.users.push({ ...teacher });
+      dirty = true;
+    }
+    const staffExists = raw.staff.some(s => s.id === teacher.id);
+    if (!staffExists) {
+      raw.staff.push({
+        id: teacher.id,
+        name: teacher.name,
+        role: 'enseignant',
+        title: teacher.subject,
+        email: teacher.email
+      });
+      dirty = true;
+    }
+  }
+  if (Array.isArray(raw.messages)) {
+    for (const m of raw.messages) {
+      if (!m.status) {
+        m.status = m.id === 2 || m.id === 4 ? 'pending' : 'open';
+        dirty = true;
+      }
+      if (!Array.isArray(m.attachments)) {
+        if (m.id === 1) {
+          m.attachments = [{ name: 'grille_evaluation_ch4.pdf', size: '420 Ko', kind: 'PDF' }];
+        } else if (m.id === 3) {
+          m.attachments = [{ name: 'horaire_special_decembre.pdf', size: '185 Ko', kind: 'PDF' }];
+        } else {
+          m.attachments = [];
+        }
+        dirty = true;
+      }
+    }
+  }
+
+  // Migration unique v2 : classe type de 20 élèves Secondaire 4 — Groupe 401
+  // avec tous les tests/examens vidés (vierge), en conservant les mots de passe existants.
+  if (raw.schemaVersion !== 2) {
+    const term = (raw.school && raw.school.term) || 'Étape 2 · 2026–2027';
+    for (const s of DEFAULT_CLASS_401_STUDENTS) {
+      const existing = raw.users.find(u => u.id === s.id || u.email.toLowerCase() === s.email.toLowerCase());
+      if (existing) {
+        existing.grade = 'Secondaire 4 — Groupe 401';
+        existing.homeroom = 'Local 204';
+        existing.tutor = 'Mme Sophie Bouchard';
+        existing.code = s.code;
+        existing.initials = s.initials;
+      } else {
+        raw.users.push(makeClass401User(s));
+      }
+    }
+    raw.tests = [];
+    raw.studentData = raw.studentData || {};
+    for (const u of raw.users.filter(x => x.role === 'eleve')) {
+      const prevAttendance = raw.studentData[u.id] && Array.isArray(raw.studentData[u.id].attendance)
+        ? raw.studentData[u.id].attendance
+        : [];
+      raw.studentData[u.id] = {
+        ...makeBlankStudentRecord(term),
+        attendance: prevAttendance
+      };
+    }
+    raw.schemaVersion = 2;
+    dirty = true;
+  }
+
+  if (!Array.isArray(raw.tests)) {
+    raw.tests = [];
+    dirty = true;
+  }
+
+  if (dirty) {
+    fs.writeFileSync(DB_FILE, JSON.stringify(raw, null, 2), 'utf8');
   }
   return raw;
 }
@@ -641,37 +950,90 @@ function requireRole(role) {
   };
 }
 
+function requireRoles(...roles) {
+  return (req, res, next) => {
+    if (!req.user) return res.status(401).json({ error: 'Authentification requise.' });
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        error: 'Accès refusé : permissions insuffisantes pour cette action.'
+      });
+    }
+    next();
+  };
+}
+
+function canEditSubject(user, subjectName) {
+  if (!user) return false;
+  if (user.role === 'directeur') return true;
+  if (user.role === 'enseignant') {
+    return Boolean(user.subject) && user.subject.toLowerCase() === String(subjectName || '').toLowerCase();
+  }
+  return false;
+}
+
+function canAccessMessage(msg, user) {
+  if (!msg || !user) return false;
+  if (user.role === 'directeur') return true;
+  return (
+    msg.fromId === user.id ||
+    msg.toId === user.id ||
+    msg.toId === 'ALL' ||
+    (Array.isArray(msg.replies) && msg.replies.some(r => r.fromId === user.id))
+  );
+}
+
+function resolveDisplayName(db, id) {
+  const u = db.users.find(x => x.id === id);
+  if (u) return u.name;
+  const s = (db.staff || []).find(x => x.id === id);
+  if (s) return s.name;
+  return id;
+}
+
 // --- Helpers données filtrées par rôle ---
 
 function messagesVisibleTo(db, user) {
-  return db.messages.filter(m => {
-    if (user.role === 'directeur') {
-      return m.fromId === user.id || m.toId === user.id || m.toId === 'ALL' || (m.replies || []).some(r => r.fromId === user.id) || true;
-    }
-    return m.fromId === user.id || m.toId === user.id || m.toId === 'ALL';
-  }).map(m => {
-    const readBy = Array.isArray(m.readBy) ? m.readBy : [];
-    const starredBy = Array.isArray(m.starredBy) ? m.starredBy : [];
-    const archivedBy = Array.isArray(m.archivedBy) ? m.archivedBy : [];
-    const isSent = m.fromId === user.id;
-    const unread = !readBy.includes(user.id) && m.fromId !== user.id;
-    return {
-      ...m,
-      folder: isSent ? 'sent' : 'inbox',
-      unread,
-      starred: starredBy.includes(user.id),
-      archived: archivedBy.includes(user.id),
-      readCount: readBy.length,
-      replies: Array.isArray(m.replies) ? m.replies : []
-    };
-  });
+  return db.messages
+    .filter(m => canAccessMessage(m, user))
+    .map(m => {
+      const readBy = Array.isArray(m.readBy) ? m.readBy : [];
+      const starredBy = Array.isArray(m.starredBy) ? m.starredBy : [];
+      const archivedBy = Array.isArray(m.archivedBy) ? m.archivedBy : [];
+      const replies = Array.isArray(m.replies) ? m.replies : [];
+      const attachments = Array.isArray(m.attachments) ? m.attachments : [];
+      const isSent = m.fromId === user.id;
+      const unread = !readBy.includes(user.id) && m.fromId !== user.id;
+      const participantIds = new Set([m.fromId]);
+      if (m.toId && m.toId !== 'ALL') participantIds.add(m.toId);
+      replies.forEach(r => { if (r.fromId) participantIds.add(r.fromId); });
+
+      return {
+        ...m,
+        status: ['open', 'pending', 'resolved'].includes(m.status) ? m.status : 'open',
+        attachments,
+        folder: isSent ? 'sent' : 'inbox',
+        unread,
+        starred: starredBy.includes(user.id),
+        archived: archivedBy.includes(user.id),
+        readCount: readBy.length,
+        readByNames: readBy.map(id => resolveDisplayName(db, id)),
+        replyCount: replies.length,
+        participantCount: m.toId === 'ALL' ? db.users.filter(u => u.role === 'eleve').length + 1 : participantIds.size,
+        replies
+      };
+    });
 }
 
 function assignmentsVisibleTo(db, user) {
+  const isStaff = user.role === 'directeur' || user.role === 'enseignant';
   return db.assignments
-    .filter(a => a.isSchool || !a.ownerId || a.ownerId === user.id || user.role === 'directeur')
+    .filter(a => a.isSchool || !a.ownerId || a.ownerId === user.id || isStaff)
     .map(a => {
       const status = (a.statusByUser && a.statusByUser[user.id]) || a.status || 'todo';
+      const canDelete = user.role === 'directeur'
+        || (user.role === 'enseignant' && a.ownerId === user.id)
+        || (user.role === 'enseignant' && a.isSchool && canEditSubject(user, a.subject))
+        || (!a.isSchool && a.ownerId === user.id);
       return {
         id: a.id,
         title: a.title,
@@ -683,19 +1045,32 @@ function assignmentsVisibleTo(db, user) {
         isSchool: Boolean(a.isSchool),
         ownerId: a.ownerId || null,
         status,
-        canDelete: user.role === 'directeur' || (!a.isSchool && a.ownerId === user.id)
+        canDelete
       };
     });
 }
 
 function buildDirectory(db, user) {
-  const staff = db.staff.filter(s => s.id !== user.id).map(s => ({
-    id: s.id,
-    name: s.name,
-    role: s.title,
-    email: s.email,
-    group: 'Équipe école'
-  }));
+  const directors = db.users
+    .filter(u => u.role === 'directeur' && u.id !== user.id)
+    .map(u => ({
+      id: u.id,
+      name: u.name,
+      role: 'Directeur — École HA',
+      email: u.email,
+      group: 'Direction'
+    }));
+
+  const teachers = db.users
+    .filter(u => u.role === 'enseignant' && u.id !== user.id)
+    .map(u => ({
+      id: u.id,
+      name: u.name,
+      role: u.subject || u.title || 'Enseignant',
+      email: u.email,
+      group: 'Enseignants'
+    }));
+
   const students = db.users
     .filter(u => u.role === 'eleve' && u.id !== user.id)
     .map(u => ({
@@ -705,34 +1080,49 @@ function buildDirectory(db, user) {
       email: u.email,
       group: 'Élèves'
     }));
+
   if (user.role === 'directeur') {
     return [
       { id: 'ALL', name: 'Tous les élèves', role: 'Diffusion générale École HA', email: 'tous@ecoleha.qc.ca', group: 'Diffusion' },
       ...students,
-      ...staff
+      ...teachers
     ];
   }
-  return staff;
+  if (user.role === 'enseignant') {
+    return [...students, ...directors, ...teachers];
+  }
+  return [...directors, ...teachers];
 }
 
 function buildPayload(db, user) {
   const isDirector = user.role === 'directeur';
+  const isTeacher = user.role === 'enseignant';
+  const isStaff = isDirector || isTeacher;
+
   const studentsList = db.users
     .filter(u => u.role === 'eleve')
     .map(u => {
       const sd = db.studentData[u.id] || { grades: [], attendance: [], reportMeta: {} };
       const avg = overallAvgOf(sd.grades);
       const unjustified = (sd.attendance || []).filter(a => !a.justified).length;
+      const teacherSubj = isTeacher && user.subject
+        ? (sd.grades || []).find(g => g.subject === user.subject)
+        : null;
       return {
         ...sanitizeUser(u),
         avg,
+        subjectAvg: teacherSubj ? teacherSubj.avg : null,
         attendanceCount: (sd.attendance || []).length,
         unjustifiedCount: unjustified,
         mention: (sd.reportMeta && sd.reportMeta.mention) || computeMention(avg)
       };
     });
 
-  const ownStudentData = !isDirector
+  const teachersList = db.users
+    .filter(u => u.role === 'enseignant')
+    .map(u => sanitizeUser(u));
+
+  const ownStudentData = !isStaff
     ? (db.studentData[user.id] || { grades: [], attendance: [], reportMeta: { term: db.school.term, mention: '', directorComment: '', promotionNote: '', updatedAt: todayDate() } })
     : null;
 
@@ -740,11 +1130,15 @@ function buildPayload(db, user) {
     user: sanitizeUser(user),
     permissions: {
       canEditGrades: isDirector,
-      canEditAttendance: isDirector,
+      canEditOwnSubjectGrades: isTeacher,
+      editableSubject: isTeacher ? user.subject : (isDirector ? '*' : ''),
+      canEditAttendance: isDirector || isTeacher,
       canManageAnnouncements: isDirector,
-      canManageResources: isDirector,
+      canManageResources: isDirector || isTeacher,
       canManageStudents: isDirector,
-      canManageSchoolAssignments: isDirector,
+      canManageTeachers: isDirector,
+      canResetPasswords: isDirector,
+      canManageSchoolAssignments: isDirector || isTeacher,
       canBroadcastMessages: isDirector,
       canManageSchoolEvents: isDirector
     },
@@ -754,11 +1148,13 @@ function buildPayload(db, user) {
     events: db.events.filter(e => e.isSchool || !e.ownerId || e.ownerId === user.id || isDirector),
     assignments: assignmentsVisibleTo(db, user),
     resources: db.resources,
-    grades: isDirector ? [] : ownStudentData.grades,
-    reportMeta: isDirector ? null : ownStudentData.reportMeta,
-    attendance: isDirector ? [] : ownStudentData.attendance,
-    students: isDirector ? studentsList : [],
-    studentData: isDirector ? db.studentData : {},
+    grades: isStaff ? [] : ownStudentData.grades,
+    reportMeta: isStaff ? null : ownStudentData.reportMeta,
+    attendance: isStaff ? [] : ownStudentData.attendance,
+    students: isStaff ? studentsList : [],
+    teachers: isDirector ? teachersList : [],
+    tests: isStaff ? (db.tests || []) : [],
+    studentData: isStaff ? db.studentData : {},
     messages: messagesVisibleTo(db, user),
     directory: buildDirectory(db, user),
     notes: db.notes.filter(n => n.ownerId === user.id),
@@ -782,13 +1178,23 @@ app.get('/api/auth/bootstrap-status', (req, res) => {
       grade: u.grade,
       needsSetup: !u.passwordHash
     }));
+  const teachers = db.users
+    .filter(u => u.role === 'enseignant')
+    .map(u => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      subject: u.subject || '',
+      needsSetup: !u.passwordHash
+    }));
   res.json({
     schoolName: db.school.name,
     term: db.school.term,
     directorEmail: director ? director.email : 'directeur@ecoleha.qc.ca',
     directorEnvConfigured: envConfigured,
     directorNeedsSetup,
-    demoStudents
+    demoStudents,
+    teachers
   });
 });
 
@@ -809,22 +1215,30 @@ app.post('/api/auth/setup-director', (req, res) => {
   res.status(201).json({ token, user: sanitizeUser(director) });
 });
 
-app.post('/api/auth/setup-student', (req, res) => {
+function handleSetupPreseededAccount(req, res, allowedRoles) {
   const db = readDb();
   const email = cleanStr(req.body.email, 160).toLowerCase();
   const password = String(req.body.password || '');
   if (!email || password.length < 6) {
     return res.status(400).json({ error: 'Courriel et mot de passe (6+ caractères) requis.' });
   }
-  const student = db.users.find(u => u.role === 'eleve' && u.email.toLowerCase() === email);
-  if (!student) return res.status(404).json({ error: 'Compte élève introuvable.' });
-  if (student.passwordHash) {
-    return res.status(409).json({ error: 'Ce compte élève est déjà activé. Connectez-vous normalement.' });
+  const account = db.users.find(u => allowedRoles.includes(u.role) && u.email.toLowerCase() === email);
+  if (!account) return res.status(404).json({ error: 'Compte introuvable.' });
+  if (account.passwordHash) {
+    return res.status(409).json({ error: 'Ce compte est déjà activé. Connectez-vous normalement.' });
   }
-  student.passwordHash = hashPassword(password);
+  account.passwordHash = hashPassword(password);
   writeDb(db);
-  const token = createSession(student.id);
-  res.status(201).json({ token, user: sanitizeUser(student) });
+  const token = createSession(account.id);
+  res.status(201).json({ token, user: sanitizeUser(account) });
+}
+
+app.post('/api/auth/setup-student', (req, res) => {
+  return handleSetupPreseededAccount(req, res, ['eleve']);
+});
+
+app.post('/api/auth/setup-account', (req, res) => {
+  return handleSetupPreseededAccount(req, res, ['eleve', 'enseignant']);
 });
 
 app.post('/api/auth/register', (req, res) => {
@@ -917,10 +1331,13 @@ app.post('/api/auth/login', (req, res) => {
   if (user.role === 'directeur' && getEnvDirectorPassword()) {
     ok = safeEqualText(password, getEnvDirectorPassword());
   } else if (!user.passwordHash) {
+    const roleHint = user.role === 'directeur'
+      ? 'Le compte directeur n’a pas encore de mot de passe. Utilisez l’onglet « Direction ».'
+      : (user.role === 'enseignant'
+        ? 'Ce compte enseignant n’est pas encore activé. Définissez d’abord un mot de passe.'
+        : 'Ce compte élève n’est pas encore activé. Définissez d’abord un mot de passe.');
     return res.status(409).json({
-      error: user.role === 'directeur'
-        ? 'Le compte directeur n’a pas encore de mot de passe. Utilisez l’onglet « Activer Direction ».'
-        : 'Ce compte élève n’est pas encore activé. Définissez d’abord un mot de passe.',
+      error: roleHint,
       needsSetup: true,
       role: user.role,
       email: user.email
@@ -943,6 +1360,67 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
 app.post('/api/auth/logout', requireAuth, (req, res) => {
   sessions.delete(req.sessionToken);
   res.json({ ok: true });
+});
+
+app.post('/api/auth/change-password', requireAuth, (req, res) => {
+  const db = readDb();
+  const user = db.users.find(u => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'Compte introuvable.' });
+
+  if (user.role === 'directeur' && getEnvDirectorPassword()) {
+    return res.status(409).json({
+      error: 'Le mot de passe directeur est géré par la variable d’environnement DIRECTOR_PASSWORD.'
+    });
+  }
+
+  const currentPassword = String(req.body.currentPassword || '');
+  const newPassword = String(req.body.newPassword || '');
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ error: 'Mot de passe actuel et nouveau mot de passe requis.' });
+  }
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: 'Le nouveau mot de passe doit contenir au moins 6 caractères.' });
+  }
+  if (currentPassword === newPassword) {
+    return res.status(400).json({ error: 'Choisissez un mot de passe différent de l’actuel.' });
+  }
+  if (!user.passwordHash || !verifyPassword(currentPassword, user.passwordHash)) {
+    return res.status(401).json({ error: 'Mot de passe actuel incorrect.' });
+  }
+
+  user.passwordHash = hashPassword(newPassword);
+  writeDb(db);
+  invalidateUserSessions(user.id, req.sessionToken);
+  res.json({ ok: true, message: 'Mot de passe mis à jour avec succès.' });
+});
+
+// --- Réinitialisation du mot de passe d'un utilisateur (Directeur uniquement) ---
+
+app.patch('/api/users/:userId/password', requireAuth, requireRole('directeur'), (req, res) => {
+  const db = readDb();
+  const target = db.users.find(u => u.id === req.params.userId);
+  if (!target) return res.status(404).json({ error: 'Compte introuvable.' });
+
+  if (target.role === 'directeur' && getEnvDirectorPassword()) {
+    return res.status(409).json({
+      error: 'Le mot de passe directeur est géré par la variable d’environnement DIRECTOR_PASSWORD.'
+    });
+  }
+
+  const newPassword = String(req.body.newPassword || '');
+  if (newPassword.length < 6) {
+    return res.status(400).json({ error: 'Le nouveau mot de passe doit contenir au moins 6 caractères.' });
+  }
+
+  target.passwordHash = hashPassword(newPassword);
+  writeDb(db);
+  // Ferme toutes les autres sessions actives de ce compte
+  invalidateUserSessions(target.id, target.id === req.user.id ? req.sessionToken : null);
+  res.json({
+    ok: true,
+    user: sanitizeUser(target),
+    message: `Mot de passe mis à jour pour ${target.name}.`
+  });
 });
 
 // --- Données globales filtrées selon le rôle ---
@@ -994,24 +1472,268 @@ app.post('/api/students', requireAuth, requireRole('directeur'), (req, res) => {
     passwordHash: password ? hashPassword(password) : null
   };
   db.users.push(student);
-  db.studentData[id] = {
-    grades: createFreshGradesForNewStudent(),
-    reportMeta: {
-      term: db.school.term,
-      mention: 'En progression',
-      directorComment: 'Dossier ouvert par la direction.',
-      promotionNote: 'Parcours régulier.',
-      updatedAt: todayDate()
-    },
-    attendance: []
-  };
+  const blank = makeBlankStudentRecord(db.school.term);
+  // Attache les évaluations existantes de la classe (vierges) au nouvel élève
+  for (const t of (db.tests || [])) {
+    const subj = blank.grades.find(g => g.subject === t.subject);
+    if (subj) {
+      subj.items.push({
+        id: Number(t.id),
+        testId: Number(t.id),
+        title: t.title,
+        date: t.date,
+        type: t.type,
+        rawScore: null,
+        maxScore: t.maxScore,
+        score: null,
+        weight: t.weight,
+        teacherNote: ''
+      });
+    }
+  }
+  db.studentData[id] = blank;
   writeDb(db);
   res.status(201).json(sanitizeUser(student));
 });
 
-// --- Notes & Bulletins (Modification réservée au Directeur) ---
+// --- Gestion des enseignants (Directeur uniquement) ---
 
-app.post('/api/students/:studentId/grades/items', requireAuth, requireRole('directeur'), (req, res) => {
+app.get('/api/teachers', requireAuth, requireRole('directeur'), (req, res) => {
+  const db = readDb();
+  res.json(db.users.filter(u => u.role === 'enseignant').map(sanitizeUser));
+});
+
+app.post('/api/teachers', requireAuth, requireRole('directeur'), (req, res) => {
+  const db = readDb();
+  const name = cleanStr(req.body.name, 100);
+  const email = cleanStr(req.body.email, 160).toLowerCase();
+  const subject = cleanStr(req.body.subject, 80);
+  const homeroom = cleanStr(req.body.homeroom, 40) || 'Local à confirmer';
+  const password = String(req.body.password || '');
+
+  if (!name || !email || !email.includes('@') || !subject) {
+    return res.status(400).json({ error: 'Nom, courriel valide et matière requis.' });
+  }
+  if (db.users.some(u => u.email.toLowerCase() === email)) {
+    return res.status(409).json({ error: 'Un compte existe déjà avec ce courriel.' });
+  }
+  if (password && password.length < 6) {
+    return res.status(400).json({ error: 'Le mot de passe temporaire doit contenir au moins 6 caractères.' });
+  }
+
+  const id = `staff-${crypto.randomBytes(4).toString('hex')}`;
+  const initials = initialsOf(name);
+  const teacher = {
+    id,
+    email,
+    name,
+    role: 'enseignant',
+    title: `Enseignant — ${subject}`,
+    subject,
+    grade: 'Corps enseignant · 2e cycle',
+    cycle: '2e cycle',
+    homeroom,
+    tutor: subject,
+    code: `ENS-${initials}`,
+    initials,
+    passwordHash: password ? hashPassword(password) : null
+  };
+  db.users.push(teacher);
+  db.staff.push({ id, name, role: 'enseignant', title: subject, email });
+  writeDb(db);
+  res.status(201).json(sanitizeUser(teacher));
+});
+
+// --- Carnet de notes par évaluation (tableau notes brutes, Directeur & Enseignant) ---
+
+app.post('/api/gradebook/tests', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
+  const db = readDb();
+  if (!Array.isArray(db.tests)) db.tests = [];
+
+  const requestedSubject = cleanStr(req.body.subject, 80);
+  const subject = req.user.role === 'enseignant' ? (req.user.subject || requestedSubject) : requestedSubject;
+  if (!subject) return res.status(400).json({ error: 'Matière requise.' });
+  if (!canEditSubject(req.user, subject)) {
+    return res.status(403).json({ error: `Accès refusé : vous pouvez uniquement créer des évaluations en « ${req.user.subject} ».` });
+  }
+
+  const title = cleanStr(req.body.title, 120);
+  if (!title) return res.status(400).json({ error: 'Nom de l’examen ou du test requis.' });
+
+  const maxScore = cleanNum(req.body.maxScore, 1, 1000, 100);
+  const weight = `${cleanNum(parseWeight(req.body.weight), 1, 100, 15)}%`;
+  const type = cleanStr(req.body.type, 50) || 'Examen';
+  const date = cleanStr(req.body.date, 20) || todayDate();
+
+  const nextId = db.tests.reduce((m, t) => Math.max(m, Number(t.id) || 0), 0) + 1;
+  const testObj = {
+    id: nextId,
+    subject,
+    title,
+    type,
+    date,
+    maxScore,
+    weight,
+    createdBy: req.user.id
+  };
+  db.tests.push(testObj);
+
+  // Crée une ligne vierge (rawScore: null) pour chaque élève de la classe
+  for (const u of db.users.filter(x => x.role === 'eleve')) {
+    if (!db.studentData[u.id]) db.studentData[u.id] = makeBlankStudentRecord(db.school.term);
+    const subj = db.studentData[u.id].grades.find(g => g.subject === subject);
+    if (!subj) continue;
+    subj.items.push({
+      id: nextId,
+      testId: nextId,
+      title,
+      date,
+      type,
+      rawScore: null,
+      maxScore,
+      score: null,
+      weight,
+      teacherNote: ''
+    });
+  }
+
+  recomputeClassStats(db, subject);
+  writeDb(db);
+  res.status(201).json(testObj);
+});
+
+app.patch('/api/gradebook/tests/:testId', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
+  const db = readDb();
+  const testId = Number(req.params.testId);
+  const testObj = (db.tests || []).find(t => Number(t.id) === testId);
+  if (!testObj) return res.status(404).json({ error: 'Évaluation introuvable.' });
+  if (!canEditSubject(req.user, testObj.subject)) {
+    return res.status(403).json({ error: `Accès refusé : vous pouvez uniquement modifier « ${req.user.subject} ».` });
+  }
+
+  if (req.body.title !== undefined) testObj.title = cleanStr(req.body.title, 120) || testObj.title;
+  if (req.body.type !== undefined) testObj.type = cleanStr(req.body.type, 50) || testObj.type;
+  if (req.body.date !== undefined) testObj.date = cleanStr(req.body.date, 20) || testObj.date;
+  if (req.body.maxScore !== undefined) testObj.maxScore = cleanNum(req.body.maxScore, 1, 1000, testObj.maxScore);
+  if (req.body.weight !== undefined) testObj.weight = `${cleanNum(parseWeight(req.body.weight), 1, 100, 15)}%`;
+
+  for (const u of db.users.filter(x => x.role === 'eleve')) {
+    const sd = db.studentData[u.id];
+    if (!sd) continue;
+    const subj = sd.grades.find(g => g.subject === testObj.subject);
+    if (!subj) continue;
+    const it = subj.items.find(x => Number(x.testId ?? x.id) === testId);
+    if (!it) continue;
+    it.title = testObj.title;
+    it.type = testObj.type;
+    it.date = testObj.date;
+    it.maxScore = testObj.maxScore;
+    it.weight = testObj.weight;
+    if (it.rawScore !== null && it.rawScore !== undefined && Number.isFinite(Number(it.rawScore))) {
+      const clamped = Math.min(testObj.maxScore, Math.max(0, Number(it.rawScore)));
+      it.rawScore = Math.round(clamped * 100) / 100;
+      it.score = Math.round((it.rawScore / testObj.maxScore) * 1000) / 10;
+    }
+    sd.reportMeta.updatedAt = todayDate();
+  }
+
+  recomputeClassStats(db, testObj.subject);
+  writeDb(db);
+  res.json(testObj);
+});
+
+app.put('/api/gradebook/tests/:testId/scores', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
+  const db = readDb();
+  const testId = Number(req.params.testId);
+  const testObj = (db.tests || []).find(t => Number(t.id) === testId);
+  if (!testObj) return res.status(404).json({ error: 'Évaluation introuvable.' });
+  if (!canEditSubject(req.user, testObj.subject)) {
+    return res.status(403).json({ error: `Accès refusé : vous pouvez uniquement saisir les notes de « ${req.user.subject} ».` });
+  }
+
+  const entries = Array.isArray(req.body.entries) ? req.body.entries : [];
+  if (!entries.length) return res.status(400).json({ error: 'Aucune note à enregistrer.' });
+
+  let updatedCount = 0;
+  for (const row of entries) {
+    const studentId = cleanStr(row && row.studentId, 80);
+    const sd = db.studentData[studentId];
+    if (!sd) continue;
+    const subj = sd.grades.find(g => g.subject === testObj.subject);
+    if (!subj) continue;
+    let it = subj.items.find(x => Number(x.testId ?? x.id) === testId);
+    if (!it) {
+      it = {
+        id: testId,
+        testId,
+        title: testObj.title,
+        date: testObj.date,
+        type: testObj.type,
+        rawScore: null,
+        maxScore: testObj.maxScore,
+        score: null,
+        weight: testObj.weight,
+        teacherNote: ''
+      };
+      subj.items.push(it);
+    }
+
+    const rawVal = row.rawScore;
+    if (rawVal === null || rawVal === undefined || String(rawVal).trim() === '') {
+      it.rawScore = null;
+      it.score = null;
+    } else {
+      const parsed = Number(String(rawVal).replace(',', '.'));
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > testObj.maxScore) {
+        return res.status(400).json({
+          error: `Note brute invalide (${rawVal}). Entrez une valeur entre 0 et ${testObj.maxScore}.`
+        });
+      }
+      it.rawScore = Math.round(parsed * 100) / 100;
+      it.maxScore = testObj.maxScore;
+      it.score = Math.round((it.rawScore / testObj.maxScore) * 1000) / 10;
+    }
+
+    if (row.teacherNote !== undefined) {
+      it.teacherNote = cleanStr(row.teacherNote, 400);
+    }
+    sd.reportMeta.updatedAt = todayDate();
+    updatedCount += 1;
+  }
+
+  recomputeClassStats(db, testObj.subject);
+  writeDb(db);
+  res.json({ ok: true, updatedCount, test: testObj });
+});
+
+app.delete('/api/gradebook/tests/:testId', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
+  const db = readDb();
+  const testId = Number(req.params.testId);
+  const idx = (db.tests || []).findIndex(t => Number(t.id) === testId);
+  if (idx === -1) return res.status(404).json({ error: 'Évaluation introuvable.' });
+  const testObj = db.tests[idx];
+  if (!canEditSubject(req.user, testObj.subject)) {
+    return res.status(403).json({ error: `Accès refusé : vous pouvez uniquement supprimer les évaluations de « ${req.user.subject} ».` });
+  }
+
+  db.tests.splice(idx, 1);
+  for (const u of db.users.filter(x => x.role === 'eleve')) {
+    const sd = db.studentData[u.id];
+    if (!sd) continue;
+    const subj = sd.grades.find(g => g.subject === testObj.subject);
+    if (!subj) continue;
+    subj.items = subj.items.filter(x => Number(x.testId ?? x.id) !== testId);
+    sd.reportMeta.updatedAt = todayDate();
+  }
+
+  recomputeClassStats(db, testObj.subject);
+  writeDb(db);
+  res.json({ ok: true });
+});
+
+// --- Notes & Bulletins (Directeur : toutes matières · Enseignant : sa matière uniquement) ---
+
+app.post('/api/students/:studentId/grades/items', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
   const db = readDb();
   const sd = db.studentData[req.params.studentId];
   if (!sd) return res.status(404).json({ error: 'Dossier élève introuvable.' });
@@ -1019,29 +1741,41 @@ app.post('/api/students/:studentId/grades/items', requireAuth, requireRole('dire
   const subjectName = cleanStr(req.body.subject, 80);
   const subj = sd.grades.find(g => g.subject === subjectName);
   if (!subj) return res.status(404).json({ error: 'Matière introuvable.' });
+  if (!canEditSubject(req.user, subj.subject)) {
+    return res.status(403).json({ error: `Accès refusé : vous pouvez uniquement modifier les notes de « ${req.user.subject} ».` });
+  }
 
   const title = cleanStr(req.body.title, 120);
   if (!title) return res.status(400).json({ error: 'Titre de l’évaluation requis.' });
+
+  const maxScore = cleanNum(req.body.maxScore, 1, 1000, 100);
+  const rawScore = req.body.rawScore !== undefined && String(req.body.rawScore).trim() !== ''
+    ? cleanNum(req.body.rawScore, 0, maxScore, 0)
+    : null;
+  const pct = rawScore !== null
+    ? Math.round((rawScore / maxScore) * 1000) / 10
+    : (req.body.score !== undefined && String(req.body.score).trim() !== '' ? cleanNum(req.body.score, 0, 100, 0) : null);
 
   const maxId = subj.items.reduce((m, it) => Math.max(m, Number(it.id) || 0), 0);
   const item = {
     id: maxId + 1,
     title,
     date: cleanStr(req.body.date, 20) || todayDate(),
-    score: cleanNum(req.body.score, 0, 100, 0),
+    rawScore,
+    maxScore,
+    score: pct,
     weight: `${cleanNum(parseWeight(req.body.weight), 1, 100, 15)}%`,
     type: cleanStr(req.body.type, 50) || 'Évaluation',
     teacherNote: cleanStr(req.body.teacherNote, 400)
   };
   subj.items.push(item);
-  recalcSubjectAvg(subj);
+  recomputeClassStats(db, subj.subject);
   sd.reportMeta.updatedAt = todayDate();
-  sd.reportMeta.mention = computeMention(overallAvgOf(sd.grades));
   writeDb(db);
   res.status(201).json({ item, subject: subj });
 });
 
-app.patch('/api/students/:studentId/grades/items/:itemId', requireAuth, requireRole('directeur'), (req, res) => {
+app.patch('/api/students/:studentId/grades/items/:itemId', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
   const db = readDb();
   const sd = db.studentData[req.params.studentId];
   if (!sd) return res.status(404).json({ error: 'Dossier élève introuvable.' });
@@ -1058,43 +1792,64 @@ app.patch('/api/students/:studentId/grades/items/:itemId', requireAuth, requireR
     }
   }
   if (!foundItem) return res.status(404).json({ error: 'Évaluation introuvable.' });
+  if (!canEditSubject(req.user, foundSubj.subject)) {
+    return res.status(403).json({ error: `Accès refusé : vous pouvez uniquement modifier les notes de « ${req.user.subject} ».` });
+  }
 
   if (req.body.title !== undefined) foundItem.title = cleanStr(req.body.title, 120) || foundItem.title;
   if (req.body.date !== undefined) foundItem.date = cleanStr(req.body.date, 20) || foundItem.date;
-  if (req.body.score !== undefined) foundItem.score = cleanNum(req.body.score, 0, 100, foundItem.score);
+  if (req.body.maxScore !== undefined) foundItem.maxScore = cleanNum(req.body.maxScore, 1, 1000, foundItem.maxScore || 100);
+  if (req.body.rawScore !== undefined) {
+    const rawStr = String(req.body.rawScore ?? '').trim();
+    if (rawStr === '') {
+      foundItem.rawScore = null;
+      foundItem.score = null;
+    } else {
+      const m = foundItem.maxScore || 100;
+      foundItem.rawScore = cleanNum(rawStr.replace(',', '.'), 0, m, 0);
+      foundItem.score = Math.round((foundItem.rawScore / m) * 1000) / 10;
+    }
+  } else if (req.body.score !== undefined) {
+    foundItem.score = String(req.body.score).trim() === '' ? null : cleanNum(req.body.score, 0, 100, foundItem.score ?? 0);
+  }
   if (req.body.weight !== undefined) foundItem.weight = `${cleanNum(parseWeight(req.body.weight), 1, 100, 15)}%`;
   if (req.body.type !== undefined) foundItem.type = cleanStr(req.body.type, 50) || foundItem.type;
   if (req.body.teacherNote !== undefined) foundItem.teacherNote = cleanStr(req.body.teacherNote, 400);
 
-  recalcSubjectAvg(foundSubj);
+  recomputeClassStats(db, foundSubj.subject);
   sd.reportMeta.updatedAt = todayDate();
   writeDb(db);
   res.json({ item: foundItem, subject: foundSubj });
 });
 
-app.delete('/api/students/:studentId/grades/items/:itemId', requireAuth, requireRole('directeur'), (req, res) => {
+app.delete('/api/students/:studentId/grades/items/:itemId', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
   const db = readDb();
   const sd = db.studentData[req.params.studentId];
   if (!sd) return res.status(404).json({ error: 'Dossier élève introuvable.' });
 
   const itemId = Number(req.params.itemId);
-  let updated = null;
+  let foundSubj = null;
+  let foundIdx = -1;
   for (const g of sd.grades) {
     const idx = g.items.findIndex(x => Number(x.id) === itemId);
     if (idx !== -1) {
-      g.items.splice(idx, 1);
-      recalcSubjectAvg(g);
-      updated = g;
+      foundSubj = g;
+      foundIdx = idx;
       break;
     }
   }
-  if (!updated) return res.status(404).json({ error: 'Évaluation introuvable.' });
+  if (!foundSubj || foundIdx === -1) return res.status(404).json({ error: 'Évaluation introuvable.' });
+  if (!canEditSubject(req.user, foundSubj.subject)) {
+    return res.status(403).json({ error: `Accès refusé : vous pouvez uniquement supprimer les évaluations de « ${req.user.subject} ».` });
+  }
+  foundSubj.items.splice(foundIdx, 1);
+  recomputeClassStats(db, foundSubj.subject);
   sd.reportMeta.updatedAt = todayDate();
   writeDb(db);
-  res.json({ ok: true, subject: updated });
+  res.json({ ok: true, subject: foundSubj });
 });
 
-app.patch('/api/students/:studentId/grades/:subject', requireAuth, requireRole('directeur'), (req, res) => {
+app.patch('/api/students/:studentId/grades/:subject', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
   const db = readDb();
   const sd = db.studentData[req.params.studentId];
   if (!sd) return res.status(404).json({ error: 'Dossier élève introuvable.' });
@@ -1102,12 +1857,17 @@ app.patch('/api/students/:studentId/grades/:subject', requireAuth, requireRole('
   const subjectName = decodeURIComponent(req.params.subject);
   const subj = sd.grades.find(g => g.subject === subjectName);
   if (!subj) return res.status(404).json({ error: 'Matière introuvable.' });
+  if (!canEditSubject(req.user, subj.subject)) {
+    return res.status(403).json({ error: `Accès refusé : vous pouvez uniquement modifier les appréciations de « ${req.user.subject} ».` });
+  }
 
   if (req.body.comment !== undefined) subj.comment = cleanStr(req.body.comment, 1000);
-  if (req.body.rankLabel !== undefined) subj.rankLabel = cleanStr(req.body.rankLabel, 40);
-  if (req.body.classAvg !== undefined) subj.classAvg = cleanNum(req.body.classAvg, 0, 100, subj.classAvg);
-  if (req.body.classMin !== undefined) subj.classMin = cleanNum(req.body.classMin, 0, 100, subj.classMin);
-  if (req.body.classMax !== undefined) subj.classMax = cleanNum(req.body.classMax, 0, 100, subj.classMax);
+  if (req.user.role === 'directeur') {
+    if (req.body.rankLabel !== undefined) subj.rankLabel = cleanStr(req.body.rankLabel, 40);
+    if (req.body.classAvg !== undefined) subj.classAvg = cleanNum(req.body.classAvg, 0, 100, subj.classAvg);
+    if (req.body.classMin !== undefined) subj.classMin = cleanNum(req.body.classMin, 0, 100, subj.classMin);
+    if (req.body.classMax !== undefined) subj.classMax = cleanNum(req.body.classMax, 0, 100, subj.classMax);
+  }
   if (Array.isArray(req.body.competencies)) {
     subj.competencies = req.body.competencies.slice(0, 6).map(c => ({
       name: cleanStr(c.name, 100),
@@ -1133,9 +1893,9 @@ app.patch('/api/students/:studentId/report', requireAuth, requireRole('directeur
   res.json(sd.reportMeta);
 });
 
-// --- Assiduité (Directeur uniquement pour création/modification/suppression) ---
+// --- Assiduité (Directeur : complet · Enseignant : ajout dans sa matière) ---
 
-app.post('/api/students/:studentId/attendance', requireAuth, requireRole('directeur'), (req, res) => {
+app.post('/api/students/:studentId/attendance', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
   const db = readDb();
   const sd = db.studentData[req.params.studentId];
   if (!sd) return res.status(404).json({ error: 'Dossier élève introuvable.' });
@@ -1144,15 +1904,20 @@ app.post('/api/students/:studentId/attendance', requireAuth, requireRole('direct
   const type = cleanStr(req.body.type, 80);
   if (!type) return res.status(400).json({ error: 'Type de mention requis.' });
 
+  const isDirector = req.user.role === 'directeur';
+  const subject = isDirector
+    ? (cleanStr(req.body.subject, 80) || 'Toutes les matières')
+    : (req.user.subject || 'Cours');
+
   const id = sd.attendance.reduce((m, a) => Math.max(m, a.id), 0) + 1;
   const entry = {
     id,
     date,
     period: cleanStr(req.body.period, 40) || 'P1',
-    subject: cleanStr(req.body.subject, 80) || 'Toutes les matières',
+    subject,
     type,
-    justified: Boolean(req.body.justified),
-    note: cleanStr(req.body.note, 300) || (req.body.justified ? 'Justifié par la direction' : 'En attente de justification')
+    justified: isDirector ? Boolean(req.body.justified) : false,
+    note: cleanStr(req.body.note, 300) || (isDirector && req.body.justified ? 'Justifié par la direction' : `Signalé par ${req.user.name}`)
   };
   sd.attendance.unshift(entry);
   writeDb(db);
@@ -1193,18 +1958,20 @@ app.post('/api/assignments', requireAuth, (req, res) => {
   if (!title || !subject || !due) return res.status(400).json({ error: 'Champs requis manquants.' });
 
   const isDirector = req.user.role === 'directeur';
-  const isSchool = isDirector && Boolean(req.body.isSchool !== false);
+  const isTeacher = req.user.role === 'enseignant';
+  const isSchool = (isDirector || isTeacher) && Boolean(req.body.isSchool !== false);
+  const effectiveSubject = isTeacher && req.user.subject ? req.user.subject : subject;
   const id = db.assignments.reduce((m, a) => Math.max(m, a.id), 0) + 1;
   const item = {
     id,
     title,
-    subject,
+    subject: effectiveSubject,
     due,
     priority: ['Haute', 'Normale', 'Basse'].includes(req.body.priority) ? req.body.priority : 'Normale',
     weight: isSchool ? (cleanStr(req.body.weight, 20) || '10%') : 'Tâche perso',
     details: cleanStr(req.body.details, 600),
     isSchool,
-    ownerId: isSchool ? null : req.user.id,
+    ownerId: isDirector && isSchool ? null : req.user.id,
     statusByUser: { [req.user.id]: 'todo' }
   };
   db.assignments.unshift(item);
@@ -1224,7 +1991,7 @@ app.patch('/api/assignments/:id', requireAuth, (req, res) => {
     if (!item.statusByUser) item.statusByUser = {};
     item.statusByUser[req.user.id] = req.body.status;
   }
-  if (req.body.priority && req.user.role === 'directeur') {
+  if (req.body.priority && (req.user.role === 'directeur' || (req.user.role === 'enseignant' && canEditSubject(req.user, item.subject)))) {
     if (['Haute', 'Normale', 'Basse'].includes(req.body.priority)) item.priority = req.body.priority;
   }
   writeDb(db);
@@ -1235,8 +2002,9 @@ app.delete('/api/assignments/:id', requireAuth, (req, res) => {
   const db = readDb();
   const item = db.assignments.find(a => a.id === Number(req.params.id));
   if (!item) return res.status(404).json({ error: 'Devoir introuvable.' });
-  if (item.isSchool && req.user.role !== 'directeur') {
-    return res.status(403).json({ error: 'Seule la direction peut supprimer un devoir officiel.' });
+  const teacherOwns = req.user.role === 'enseignant' && (item.ownerId === req.user.id || canEditSubject(req.user, item.subject));
+  if (item.isSchool && req.user.role !== 'directeur' && !teacherOwns) {
+    return res.status(403).json({ error: 'Seule la direction ou l’enseignant de la matière peut supprimer ce devoir.' });
   }
   if (!item.isSchool && item.ownerId !== req.user.id && req.user.role !== 'directeur') {
     return res.status(403).json({ error: 'Accès refusé.' });
@@ -1288,12 +2056,14 @@ app.delete('/api/events/:id', requireAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-// --- Contenus de cours (Création/suppression réservées au Directeur) ---
+// --- Contenus de cours (Directeur : tout · Enseignant : sa matière) ---
 
-app.post('/api/resources', requireAuth, requireRole('directeur'), (req, res) => {
+app.post('/api/resources', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
   const db = readDb();
   const title = cleanStr(req.body.title, 140);
-  const subject = cleanStr(req.body.subject, 80);
+  const subject = req.user.role === 'enseignant' && req.user.subject
+    ? req.user.subject
+    : cleanStr(req.body.subject, 80);
   if (!title || !subject) return res.status(400).json({ error: 'Titre et matière requis.' });
 
   const id = db.resources.reduce((m, r) => Math.max(m, r.id), 0) + 1;
@@ -1304,6 +2074,7 @@ app.post('/api/resources', requireAuth, requireRole('directeur'), (req, res) => 
     type: cleanStr(req.body.type, 30) || 'PDF',
     updatedAt: todayDate(),
     teacher: cleanStr(req.body.teacher, 80) || req.user.name,
+    ownerId: req.user.id,
     size: cleanStr(req.body.size, 30) || 'Document',
     description: cleanStr(req.body.description, 300)
   };
@@ -1312,8 +2083,13 @@ app.post('/api/resources', requireAuth, requireRole('directeur'), (req, res) => 
   res.status(201).json(resource);
 });
 
-app.delete('/api/resources/:id', requireAuth, requireRole('directeur'), (req, res) => {
+app.delete('/api/resources/:id', requireAuth, requireRoles('directeur', 'enseignant'), (req, res) => {
   const db = readDb();
+  const resource = db.resources.find(r => r.id === Number(req.params.id));
+  if (!resource) return res.status(404).json({ error: 'Ressource introuvable.' });
+  if (req.user.role === 'enseignant' && resource.ownerId !== req.user.id && !canEditSubject(req.user, resource.subject)) {
+    return res.status(403).json({ error: 'Accès refusé : vous pouvez uniquement retirer les documents de votre matière.' });
+  }
   db.resources = db.resources.filter(r => r.id !== Number(req.params.id));
   writeDb(db);
   res.json({ ok: true });
@@ -1343,7 +2119,7 @@ app.post('/api/messages', requireAuth, (req, res) => {
     const recipientStaff = db.staff.find(s => s.id === toId);
     if (recipientUser) {
       toName = recipientUser.name;
-      toRole = recipientUser.role === 'directeur' ? 'Directeur — École HA' : `Élève · ${recipientUser.grade}`;
+      toRole = roleLabelFor(recipientUser);
     } else if (recipientStaff) {
       toName = recipientStaff.name;
       toRole = `${recipientStaff.role === 'enseignant' ? 'Enseignant' : 'Direction'} · ${recipientStaff.title}`;
@@ -1353,12 +2129,22 @@ app.post('/api/messages', requireAuth, (req, res) => {
   }
 
   const refLabel = cleanStr(req.body.referenceLabel, 140);
+  const rawAttachments = Array.isArray(req.body.attachments) ? req.body.attachments : [];
+  const attachments = rawAttachments
+    .slice(0, 4)
+    .map(a => ({
+      name: cleanStr(a && a.name, 100),
+      size: cleanStr(a && a.size, 24) || 'Document',
+      kind: cleanStr(a && a.kind, 16) || 'Fichier'
+    }))
+    .filter(a => a.name);
+
   const id = db.messages.reduce((m, x) => Math.max(m, x.id), 0) + 1;
   const msg = {
     id,
     fromId: req.user.id,
     from: req.user.name,
-    fromRole: req.user.role === 'directeur' ? 'Directeur — École HA' : `Élève · ${req.user.grade}`,
+    fromRole: roleLabelFor(req.user),
     fromEmail: req.user.email,
     toId,
     to: toName,
@@ -1368,8 +2154,10 @@ app.post('/api/messages', requireAuth, (req, res) => {
       ? req.body.category
       : 'Général',
     priority: ['Haute', 'Normale', 'Basse'].includes(req.body.priority) ? req.body.priority : 'Normale',
+    status: ['open', 'pending', 'resolved'].includes(req.body.status) ? req.body.status : 'open',
     date: nowStamp(),
     reference: refLabel ? { type: 'context', label: refLabel } : null,
+    attachments,
     body,
     readBy: [req.user.id],
     starredBy: [],
@@ -1386,8 +2174,7 @@ app.post('/api/messages/:id/reply', requireAuth, (req, res) => {
   const msg = db.messages.find(m => m.id === Number(req.params.id));
   if (!msg) return res.status(404).json({ error: 'Conversation introuvable.' });
 
-  const canAccess = req.user.role === 'directeur' || msg.fromId === req.user.id || msg.toId === req.user.id || msg.toId === 'ALL';
-  if (!canAccess) return res.status(403).json({ error: 'Accès refusé.' });
+  if (!canAccessMessage(msg, req.user)) return res.status(403).json({ error: 'Accès refusé.' });
 
   const body = cleanStr(req.body.body, 2500);
   if (!body) return res.status(400).json({ error: 'Votre réponse ne peut pas être vide.' });
@@ -1397,23 +2184,38 @@ app.post('/api/messages/:id/reply', requireAuth, (req, res) => {
     id: msg.replies.reduce((m, r) => Math.max(m, r.id), 0) + 1,
     fromId: req.user.id,
     from: req.user.name,
-    fromRole: req.user.role === 'directeur' ? 'Directeur — École HA' : `Élève · ${req.user.grade}`,
+    fromRole: roleLabelFor(req.user),
     date: nowStamp(),
     body
   };
   msg.replies.push(reply);
   msg.date = reply.date;
   msg.readBy = [req.user.id]; // marque non lu pour l'autre partie
+  if (msg.status === 'resolved') msg.status = 'open';
   writeDb(db);
   res.status(201).json(reply);
+});
+
+app.patch('/api/messages/:id/status', requireAuth, (req, res) => {
+  const db = readDb();
+  const msg = db.messages.find(m => m.id === Number(req.params.id));
+  if (!msg) return res.status(404).json({ error: 'Conversation introuvable.' });
+  if (!canAccessMessage(msg, req.user)) return res.status(403).json({ error: 'Accès refusé.' });
+
+  const status = cleanStr(req.body.status, 20);
+  if (!['open', 'pending', 'resolved'].includes(status)) {
+    return res.status(400).json({ error: 'Statut de suivi invalide.' });
+  }
+  msg.status = status;
+  writeDb(db);
+  res.json({ ok: true, status: msg.status });
 });
 
 app.patch('/api/messages/:id/read', requireAuth, (req, res) => {
   const db = readDb();
   const msg = db.messages.find(m => m.id === Number(req.params.id));
   if (!msg) return res.status(404).json({ error: 'Message introuvable.' });
-  const canAccess = req.user.role === 'directeur' || msg.fromId === req.user.id || msg.toId === req.user.id || msg.toId === 'ALL';
-  if (!canAccess) return res.status(403).json({ error: 'Accès refusé.' });
+  if (!canAccessMessage(msg, req.user)) return res.status(403).json({ error: 'Accès refusé.' });
 
   if (!Array.isArray(msg.readBy)) msg.readBy = [];
   const idx = msg.readBy.indexOf(req.user.id);
@@ -1427,15 +2229,14 @@ app.patch('/api/messages/:id/read', requireAuth, (req, res) => {
     else msg.readBy.splice(idx, 1);
   }
   writeDb(db);
-  res.json({ ok: true, unread: !msg.readBy.includes(req.user.id) });
+  res.json({ ok: true, unread: !msg.readBy.includes(req.user.id), readByNames: msg.readBy.map(id => resolveDisplayName(db, id)) });
 });
 
 app.patch('/api/messages/:id/star', requireAuth, (req, res) => {
   const db = readDb();
   const msg = db.messages.find(m => m.id === Number(req.params.id));
   if (!msg) return res.status(404).json({ error: 'Message introuvable.' });
-  const canAccess = req.user.role === 'directeur' || msg.fromId === req.user.id || msg.toId === req.user.id || msg.toId === 'ALL';
-  if (!canAccess) return res.status(403).json({ error: 'Accès refusé.' });
+  if (!canAccessMessage(msg, req.user)) return res.status(403).json({ error: 'Accès refusé.' });
 
   if (!Array.isArray(msg.starredBy)) msg.starredBy = [];
   const idx = msg.starredBy.indexOf(req.user.id);
@@ -1449,8 +2250,7 @@ app.patch('/api/messages/:id/archive', requireAuth, (req, res) => {
   const db = readDb();
   const msg = db.messages.find(m => m.id === Number(req.params.id));
   if (!msg) return res.status(404).json({ error: 'Message introuvable.' });
-  const canAccess = req.user.role === 'directeur' || msg.fromId === req.user.id || msg.toId === req.user.id || msg.toId === 'ALL';
-  if (!canAccess) return res.status(403).json({ error: 'Accès refusé.' });
+  if (!canAccessMessage(msg, req.user)) return res.status(403).json({ error: 'Accès refusé.' });
 
   if (!Array.isArray(msg.archivedBy)) msg.archivedBy = [];
   const idx = msg.archivedBy.indexOf(req.user.id);

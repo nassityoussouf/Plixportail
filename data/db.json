@@ -26,11 +26,11 @@
       "name": "Camille Tremblay",
       "role": "eleve",
       "title": "Élève",
-      "grade": "Secondaire 4 — Groupe 402",
+      "grade": "Secondaire 4 — Groupe 401",
       "cycle": "2e cycle",
       "homeroom": "Local 204",
-      "tutor": "M. Marc Gagnon",
-      "code": "CT-402",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-01",
       "initials": "CT",
       "passwordHash": null
     },
@@ -40,11 +40,11 @@
       "name": "Lucas Gauthier",
       "role": "eleve",
       "title": "Élève",
-      "grade": "Secondaire 4 — Groupe 402",
+      "grade": "Secondaire 4 — Groupe 401",
       "cycle": "2e cycle",
       "homeroom": "Local 204",
-      "tutor": "M. Marc Gagnon",
-      "code": "LG-402",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-02",
       "initials": "LG",
       "passwordHash": null
     },
@@ -56,10 +56,323 @@
       "title": "Élève",
       "grade": "Secondaire 4 — Groupe 401",
       "cycle": "2e cycle",
-      "homeroom": "Local 206",
+      "homeroom": "Local 204",
       "tutor": "Mme Sophie Bouchard",
-      "code": "SB-401",
+      "code": "401-03",
       "initials": "SB",
+      "passwordHash": null
+    },
+    {
+      "id": "staff-gagnon",
+      "email": "m.gagnon@ecoleha.qc.ca",
+      "name": "M. Marc Gagnon",
+      "role": "enseignant",
+      "title": "Enseignant — Mathématiques SN",
+      "subject": "Mathématiques SN",
+      "grade": "Corps enseignant · 2e cycle",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Tuteur Gr. 402",
+      "code": "ENS-MG1",
+      "initials": "MG",
+      "passwordHash": null
+    },
+    {
+      "id": "staff-bouchard",
+      "email": "s.bouchard@ecoleha.qc.ca",
+      "name": "Mme Sophie Bouchard",
+      "role": "enseignant",
+      "title": "Enseignante — Français",
+      "subject": "Français",
+      "grade": "Corps enseignant · 2e cycle",
+      "cycle": "2e cycle",
+      "homeroom": "Local 112",
+      "tutor": "Tutrice Gr. 401",
+      "code": "ENS-SB2",
+      "initials": "SB",
+      "passwordHash": null
+    },
+    {
+      "id": "staff-lavoie",
+      "email": "j.lavoie@ecoleha.qc.ca",
+      "name": "Mme Julie Lavoie",
+      "role": "enseignant",
+      "title": "Enseignante — Sciences & Tech.",
+      "subject": "Sciences & Tech.",
+      "grade": "Corps enseignant · 2e cycle",
+      "cycle": "2e cycle",
+      "homeroom": "Labo 305",
+      "tutor": "Laboratoires",
+      "code": "ENS-JL3",
+      "initials": "JL",
+      "passwordHash": null
+    },
+    {
+      "id": "staff-roy",
+      "email": "f.roy@ecoleha.qc.ca",
+      "name": "M. François Roy",
+      "role": "enseignant",
+      "title": "Enseignant — Histoire du Québec",
+      "subject": "Histoire du Québec",
+      "grade": "Corps enseignant · 2e cycle",
+      "cycle": "2e cycle",
+      "homeroom": "Local 218",
+      "tutor": "Sciences humaines",
+      "code": "ENS-FR4",
+      "initials": "FR",
+      "passwordHash": null
+    },
+    {
+      "id": "staff-patel",
+      "email": "a.patel@ecoleha.qc.ca",
+      "name": "Mme Ananya Patel",
+      "role": "enseignant",
+      "title": "Enseignante — Anglais enrichi",
+      "subject": "Anglais enrichi",
+      "grade": "Corps enseignant · 2e cycle",
+      "cycle": "2e cycle",
+      "homeroom": "Local 109",
+      "tutor": "Langues",
+      "code": "ENS-AP5",
+      "initials": "AP",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-04",
+      "email": "antoine.bouchard@ecoleha.qc.ca",
+      "name": "Antoine Bouchard",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-04",
+      "initials": "AB",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-05",
+      "email": "lea.pelletier@ecoleha.qc.ca",
+      "name": "Léa Pelletier",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-05",
+      "initials": "LP",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-06",
+      "email": "felix.fortin@ecoleha.qc.ca",
+      "name": "Félix Fortin",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-06",
+      "initials": "FF",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-07",
+      "email": "chloe.morin@ecoleha.qc.ca",
+      "name": "Chloé Morin",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-07",
+      "initials": "CM",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-08",
+      "email": "gabriel.cote@ecoleha.qc.ca",
+      "name": "Gabriel Côté",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-08",
+      "initials": "GC",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-09",
+      "email": "jade.lavoie@ecoleha.qc.ca",
+      "name": "Jade Lavoie",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-09",
+      "initials": "JL",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-10",
+      "email": "raphael.gagne@ecoleha.qc.ca",
+      "name": "Raphaël Gagné",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-10",
+      "initials": "RG",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-11",
+      "email": "zoe.belanger@ecoleha.qc.ca",
+      "name": "Zoé Bélanger",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-11",
+      "initials": "ZB",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-12",
+      "email": "nathan.lefebvre@ecoleha.qc.ca",
+      "name": "Nathan Lefebvre",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-12",
+      "initials": "NL",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-13",
+      "email": "emma.girard@ecoleha.qc.ca",
+      "name": "Emma Girard",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-13",
+      "initials": "EG",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-14",
+      "email": "olivier.poirier@ecoleha.qc.ca",
+      "name": "Olivier Poirier",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-14",
+      "initials": "OP",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-15",
+      "email": "florence.ouellet@ecoleha.qc.ca",
+      "name": "Florence Ouellet",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-15",
+      "initials": "FO",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-16",
+      "email": "thomas.bergeron@ecoleha.qc.ca",
+      "name": "Thomas Bergeron",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-16",
+      "initials": "TB",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-17",
+      "email": "maya.deschamps@ecoleha.qc.ca",
+      "name": "Maya Deschamps",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-17",
+      "initials": "MD",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-18",
+      "email": "samuel.richard@ecoleha.qc.ca",
+      "name": "Samuel Richard",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-18",
+      "initials": "SR",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-19",
+      "email": "rosalie.arsenault@ecoleha.qc.ca",
+      "name": "Rosalie Arsenault",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-19",
+      "initials": "RA",
+      "passwordHash": null
+    },
+    {
+      "id": "u-401-20",
+      "email": "mathis.lemieux@ecoleha.qc.ca",
+      "name": "Mathis Lemieux",
+      "role": "eleve",
+      "title": "Élève",
+      "grade": "Secondaire 4 — Groupe 401",
+      "cycle": "2e cycle",
+      "homeroom": "Local 204",
+      "tutor": "Mme Sophie Bouchard",
+      "code": "401-20",
+      "initials": "ML",
       "passwordHash": null
     }
   ],
@@ -111,270 +424,157 @@
     "u-camille": {
       "grades": [
         {
-          "code": "MAT-402",
+          "code": "MAT-401",
           "subject": "Mathématiques SN",
           "teacher": "M. Gagnon",
           "teacherEmail": "m.gagnon@ecoleha.qc.ca",
           "credits": "6 unités",
           "weightTerm": "20%",
-          "avg": 88,
-          "prevAvg": 85,
-          "classAvg": 79,
-          "classMin": 58,
-          "classMax": 96,
-          "rankLabel": "5 / 28",
-          "comment": "Raisonnement algébrique rigoureux et participation constante en classe. Excellente maîtrise des fonctions affines; poursuivre les exercices de factorisation complexe.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Résoudre une situation-problème",
               "weight": "30%",
-              "score": 89
+              "score": null
             },
             {
               "name": "Déployer un raisonnement mathématique",
               "weight": "70%",
-              "score": 87
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 101,
-              "title": "Mini-test algèbre",
-              "date": "2026-11-04",
-              "score": 85,
-              "weight": "10%",
-              "type": "Évaluation formative",
-              "teacherNote": "Bonnes étapes de résolution; vérifier les signes lors du développement."
-            },
-            {
-              "id": 102,
-              "title": "Examen fonction affine",
-              "date": "2026-11-22",
-              "score": 91,
-              "weight": "25%",
-              "type": "Examen",
-              "teacherNote": "Graphiques soignés et excellente interprétation des paramètres."
-            },
-            {
-              "id": 103,
-              "title": "Devoir noté #3 — Factorisation",
-              "date": "2026-12-08",
-              "score": 87,
-              "weight": "15%",
-              "type": "Devoir noté",
-              "teacherNote": "Démarche claire sur l’ensemble des numéros demandés."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "FRA-402",
+          "code": "FRA-401",
           "subject": "Français",
           "teacher": "Mme Bouchard",
           "teacherEmail": "s.bouchard@ecoleha.qc.ca",
           "credits": "6 unités",
           "weightTerm": "20%",
-          "avg": 91,
-          "prevAvg": 89,
-          "classAvg": 82,
-          "classMin": 61,
-          "classMax": 95,
-          "rankLabel": "3 / 28",
-          "comment": "Expression écrite fluide et vocabulaire nuancé. Camille intègre très bien ses citations et structure ses analyses avec clarté.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Lire et apprécier des textes variés",
               "weight": "40%",
-              "score": 93
+              "score": null
             },
             {
               "name": "Écrire des textes variés",
               "weight": "40%",
-              "score": 89
+              "score": null
             },
             {
               "name": "Communiquer oralement",
               "weight": "20%",
-              "score": 91
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 201,
-              "title": "Compréhension de lecture",
-              "date": "2026-11-10",
-              "score": 94,
-              "weight": "20%",
-              "type": "Analyse",
-              "teacherNote": "Inférences justes et références précises au roman."
-            },
-            {
-              "id": 202,
-              "title": "Production écrite #1",
-              "date": "2026-11-28",
-              "score": 89,
-              "weight": "25%",
-              "type": "Production écrite",
-              "teacherNote": "Structure cohérente; soigner la ponctuation des citations."
-            },
-            {
-              "id": 203,
-              "title": "Exposé oral",
-              "date": "2026-12-11",
-              "score": 90,
-              "weight": "15%",
-              "type": "Oral",
-              "teacherNote": "Voix posée, bon rythme et contact visuel constant."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "SCT-404",
+          "code": "SCT-401",
           "subject": "Sciences & Tech.",
           "teacher": "Mme Lavoie",
           "teacherEmail": "j.lavoie@ecoleha.qc.ca",
           "credits": "4 unités",
           "weightTerm": "20%",
-          "avg": 84,
-          "prevAvg": 80,
-          "classAvg": 77,
-          "classMin": 55,
-          "classMax": 94,
-          "rankLabel": "8 / 28",
-          "comment": "Bonne démarche expérimentale en laboratoire. Penser à mieux justifier les sources d’erreur dans les conclusions écrites.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Chercher des réponses (labo)",
               "weight": "40%",
-              "score": 83
+              "score": null
             },
             {
               "name": "Mettre à profit ses connaissances",
               "weight": "60%",
-              "score": 85
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 301,
-              "title": "Labo concentration",
-              "date": "2026-11-12",
-              "score": 82,
-              "weight": "15%",
-              "type": "Laboratoire",
-              "teacherNote": "Protocole respecté et tableau de données complet."
-            },
-            {
-              "id": 302,
-              "title": "Examen électricité",
-              "date": "2026-12-02",
-              "score": 86,
-              "weight": "30%",
-              "type": "Examen",
-              "teacherNote": "Bonne application de la loi d’Ohm dans les circuits mixtes."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "HST-404",
+          "code": "HST-401",
           "subject": "Histoire du Québec",
           "teacher": "M. Roy",
           "teacherEmail": "f.roy@ecoleha.qc.ca",
           "credits": "4 unités",
           "weightTerm": "20%",
-          "avg": 89,
-          "prevAvg": 87,
-          "classAvg": 81,
-          "classMin": 60,
-          "classMax": 94,
-          "rankLabel": "4 / 28",
-          "comment": "Esprit de synthèse remarquable dans l’analyse de sources historiques. Très bonne mise en contexte des repères temporels.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Caractériser une période",
               "weight": "50%",
-              "score": 89
+              "score": null
             },
             {
               "name": "Interpréter une réalité sociale",
               "weight": "50%",
-              "score": 90
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 401,
-              "title": "Analyse de sources",
-              "date": "2026-11-18",
-              "score": 88,
-              "weight": "20%",
-              "type": "Analyse",
-              "teacherNote": "Bonne distinction entre point de vue politique et contexte social."
-            },
-            {
-              "id": 402,
-              "title": "Examen 1840–1945",
-              "date": "2026-12-05",
-              "score": 90,
-              "weight": "25%",
-              "type": "Examen",
-              "teacherNote": "Réponses argumentées et repères historiques maîtrisés."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "ANG-404",
+          "code": "ANG-401",
           "subject": "Anglais enrichi",
           "teacher": "Mme Patel",
           "teacherEmail": "a.patel@ecoleha.qc.ca",
           "credits": "4 unités",
           "weightTerm": "20%",
-          "avg": 93,
-          "prevAvg": 91,
-          "classAvg": 85,
-          "classMin": 66,
-          "classMax": 97,
-          "rankLabel": "2 / 28",
-          "comment": "Aisance exceptionnelle à l’oral comme à l’écrit. Continue d’enrichir les connecteurs logiques dans tes essais argumentatifs.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Interacts orally in English",
               "weight": "40%",
-              "score": 94
+              "score": null
             },
             {
               "name": "Reinvests understanding & writes",
               "weight": "60%",
-              "score": 92
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 501,
-              "title": "Listening assessment",
-              "date": "2026-11-15",
-              "score": 95,
-              "weight": "20%",
-              "type": "Compréhension",
-              "teacherNote": "Strong grasp of nuance and implicit arguments."
-            },
-            {
-              "id": 502,
-              "title": "Essay draft review",
-              "date": "2026-12-04",
-              "score": 91,
-              "weight": "20%",
-              "type": "Production écrite",
-              "teacherNote": "Well-structured thesis; refine transition connectors."
-            }
-          ]
+          "items": []
         }
       ],
       "reportMeta": {
         "term": "Étape 2 · 2026–2027",
-        "mention": "Tableau d’honneur",
-        "directorComment": "Très belle étape pour Camille. Le travail est régulier, l’attitude en classe est exemplaire et la progression en sciences confirme son sérieux. Poursuivre sur cette lancée en vue des examens de fin d’année.",
-        "promotionNote": "Parcours régulier — En bonne voie pour la réussite du cycle.",
-        "updatedAt": "2026-12-18"
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
       },
       "attendance": [
         {
@@ -409,270 +609,157 @@
     "u-lucas": {
       "grades": [
         {
-          "code": "MAT-402",
+          "code": "MAT-401",
           "subject": "Mathématiques SN",
           "teacher": "M. Gagnon",
           "teacherEmail": "m.gagnon@ecoleha.qc.ca",
           "credits": "6 unités",
           "weightTerm": "20%",
-          "avg": 72,
-          "prevAvg": 68,
-          "classAvg": 79,
-          "classMin": 58,
-          "classMax": 96,
-          "rankLabel": "19 / 28",
-          "comment": "Belle progression depuis l’étape 1 grâce à la récupération. Bien revoir les lois des exposants et la méthode de complétion du carré.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Résoudre une situation-problème",
               "weight": "30%",
-              "score": 73
+              "score": null
             },
             {
               "name": "Déployer un raisonnement mathématique",
               "weight": "70%",
-              "score": 71
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 101,
-              "title": "Mini-test algèbre",
-              "date": "2026-11-04",
-              "score": 69,
-              "weight": "10%",
-              "type": "Évaluation formative",
-              "teacherNote": "Bonnes étapes de résolution; vérifier les signes lors du développement."
-            },
-            {
-              "id": 102,
-              "title": "Examen fonction affine",
-              "date": "2026-11-22",
-              "score": 76,
-              "weight": "25%",
-              "type": "Examen",
-              "teacherNote": "Graphiques soignés et excellente interprétation des paramètres."
-            },
-            {
-              "id": 103,
-              "title": "Devoir noté #3 — Factorisation",
-              "date": "2026-12-08",
-              "score": 70,
-              "weight": "15%",
-              "type": "Devoir noté",
-              "teacherNote": "Démarche claire sur l’ensemble des numéros demandés."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "FRA-402",
+          "code": "FRA-401",
           "subject": "Français",
           "teacher": "Mme Bouchard",
           "teacherEmail": "s.bouchard@ecoleha.qc.ca",
           "credits": "6 unités",
           "weightTerm": "20%",
-          "avg": 75,
-          "prevAvg": 74,
-          "classAvg": 82,
-          "classMin": 61,
-          "classMax": 95,
-          "rankLabel": "16 / 28",
-          "comment": "Idées pertinentes dans les productions écrites. Un effort supplémentaire en révision grammaticale fera rapidement monter la moyenne.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Lire et apprécier des textes variés",
               "weight": "40%",
-              "score": 77
+              "score": null
             },
             {
               "name": "Écrire des textes variés",
               "weight": "40%",
-              "score": 73
+              "score": null
             },
             {
               "name": "Communiquer oralement",
               "weight": "20%",
-              "score": 75
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 201,
-              "title": "Compréhension de lecture",
-              "date": "2026-11-10",
-              "score": 78,
-              "weight": "20%",
-              "type": "Analyse",
-              "teacherNote": "Inférences justes et références précises au roman."
-            },
-            {
-              "id": 202,
-              "title": "Production écrite #1",
-              "date": "2026-11-28",
-              "score": 72,
-              "weight": "25%",
-              "type": "Production écrite",
-              "teacherNote": "Structure cohérente; soigner la ponctuation des citations."
-            },
-            {
-              "id": 203,
-              "title": "Exposé oral",
-              "date": "2026-12-11",
-              "score": 76,
-              "weight": "15%",
-              "type": "Oral",
-              "teacherNote": "Voix posée, bon rythme et contact visuel constant."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "SCT-404",
+          "code": "SCT-401",
           "subject": "Sciences & Tech.",
           "teacher": "Mme Lavoie",
           "teacherEmail": "j.lavoie@ecoleha.qc.ca",
           "credits": "4 unités",
           "weightTerm": "20%",
-          "avg": 70,
-          "prevAvg": 73,
-          "classAvg": 77,
-          "classMin": 55,
-          "classMax": 94,
-          "rankLabel": "21 / 28",
-          "comment": "Intérêt marqué lors des manipulations pratiques. Revoir les calculs de tension et de résistance avant l’examen de synthèse.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Chercher des réponses (labo)",
               "weight": "40%",
-              "score": 69
+              "score": null
             },
             {
               "name": "Mettre à profit ses connaissances",
               "weight": "60%",
-              "score": 71
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 301,
-              "title": "Labo concentration",
-              "date": "2026-11-12",
-              "score": 68,
-              "weight": "15%",
-              "type": "Laboratoire",
-              "teacherNote": "Protocole respecté et tableau de données complet."
-            },
-            {
-              "id": 302,
-              "title": "Examen électricité",
-              "date": "2026-12-02",
-              "score": 72,
-              "weight": "30%",
-              "type": "Examen",
-              "teacherNote": "Bonne application de la loi d’Ohm dans les circuits mixtes."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "HST-404",
+          "code": "HST-401",
           "subject": "Histoire du Québec",
           "teacher": "M. Roy",
           "teacherEmail": "f.roy@ecoleha.qc.ca",
           "credits": "4 unités",
           "weightTerm": "20%",
-          "avg": 77,
-          "prevAvg": 72,
-          "classAvg": 81,
-          "classMin": 60,
-          "classMax": 94,
-          "rankLabel": "14 / 28",
-          "comment": "Nette amélioration sur la dernière évaluation. La chronologie est solide, continuer à approfondir les liens de causalité.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Caractériser une période",
               "weight": "50%",
-              "score": 77
+              "score": null
             },
             {
               "name": "Interpréter une réalité sociale",
               "weight": "50%",
-              "score": 78
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 401,
-              "title": "Analyse de sources",
-              "date": "2026-11-18",
-              "score": 74,
-              "weight": "20%",
-              "type": "Analyse",
-              "teacherNote": "Bonne distinction entre point de vue politique et contexte social."
-            },
-            {
-              "id": 402,
-              "title": "Examen 1840–1945",
-              "date": "2026-12-05",
-              "score": 80,
-              "weight": "25%",
-              "type": "Examen",
-              "teacherNote": "Réponses argumentées et repères historiques maîtrisés."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "ANG-404",
+          "code": "ANG-401",
           "subject": "Anglais enrichi",
           "teacher": "Mme Patel",
           "teacherEmail": "a.patel@ecoleha.qc.ca",
           "credits": "4 unités",
           "weightTerm": "20%",
-          "avg": 78,
-          "prevAvg": 75,
-          "classAvg": 85,
-          "classMin": 66,
-          "classMax": 97,
-          "rankLabel": "13 / 28",
-          "comment": "Bonne compréhension globale des textes et participation active. Travail régulier recommandé sur la fluidité à l’oral.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Interacts orally in English",
               "weight": "40%",
-              "score": 79
+              "score": null
             },
             {
               "name": "Reinvests understanding & writes",
               "weight": "60%",
-              "score": 77
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 501,
-              "title": "Listening assessment",
-              "date": "2026-11-15",
-              "score": 80,
-              "weight": "20%",
-              "type": "Compréhension",
-              "teacherNote": "Strong grasp of nuance and implicit arguments."
-            },
-            {
-              "id": 502,
-              "title": "Essay draft review",
-              "date": "2026-12-04",
-              "score": 76,
-              "weight": "20%",
-              "type": "Production écrite",
-              "teacherNote": "Well-structured thesis; refine transition connectors."
-            }
-          ]
+          "items": []
         }
       ],
       "reportMeta": {
         "term": "Étape 2 · 2026–2027",
-        "mention": "Mention très bien",
-        "directorComment": "Lucas affiche une progression encourageante en mathématiques et en histoire. Maintenir la présence aux séances de récupération du lundi midi permettra de consolider les bases en sciences.",
-        "promotionNote": "Suivi léger recommandé en mathématiques SN et sciences.",
-        "updatedAt": "2026-12-17"
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
       },
       "attendance": [
         {
@@ -698,270 +785,157 @@
     "u-sarah": {
       "grades": [
         {
-          "code": "MAT-402",
+          "code": "MAT-401",
           "subject": "Mathématiques SN",
           "teacher": "M. Gagnon",
           "teacherEmail": "m.gagnon@ecoleha.qc.ca",
           "credits": "6 unités",
           "weightTerm": "20%",
-          "avg": 95,
-          "prevAvg": 93,
-          "classAvg": 79,
-          "classMin": 58,
-          "classMax": 96,
-          "rankLabel": "1 / 28",
-          "comment": "Maîtrise remarquable des concepts avancés. Sarah explique volontiers ses stratégies à ses pairs et fait preuve d’autonomie exemplaire.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Résoudre une situation-problème",
               "weight": "30%",
-              "score": 96
+              "score": null
             },
             {
               "name": "Déployer un raisonnement mathématique",
               "weight": "70%",
-              "score": 94
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 101,
-              "title": "Mini-test algèbre",
-              "date": "2026-11-04",
-              "score": 94,
-              "weight": "10%",
-              "type": "Évaluation formative",
-              "teacherNote": "Bonnes étapes de résolution; vérifier les signes lors du développement."
-            },
-            {
-              "id": 102,
-              "title": "Examen fonction affine",
-              "date": "2026-11-22",
-              "score": 96,
-              "weight": "25%",
-              "type": "Examen",
-              "teacherNote": "Graphiques soignés et excellente interprétation des paramètres."
-            },
-            {
-              "id": 103,
-              "title": "Devoir noté #3 — Factorisation",
-              "date": "2026-12-08",
-              "score": 95,
-              "weight": "15%",
-              "type": "Devoir noté",
-              "teacherNote": "Démarche claire sur l’ensemble des numéros demandés."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "FRA-402",
+          "code": "FRA-401",
           "subject": "Français",
           "teacher": "Mme Bouchard",
           "teacherEmail": "s.bouchard@ecoleha.qc.ca",
           "credits": "6 unités",
           "weightTerm": "20%",
-          "avg": 94,
-          "prevAvg": 92,
-          "classAvg": 82,
-          "classMin": 61,
-          "classMax": 95,
-          "rankLabel": "1 / 28",
-          "comment": "Plume mature, argumentation structurée et grande finesse d’interprétation littéraire.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Lire et apprécier des textes variés",
               "weight": "40%",
-              "score": 96
+              "score": null
             },
             {
               "name": "Écrire des textes variés",
               "weight": "40%",
-              "score": 92
+              "score": null
             },
             {
               "name": "Communiquer oralement",
               "weight": "20%",
-              "score": 94
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 201,
-              "title": "Compréhension de lecture",
-              "date": "2026-11-10",
-              "score": 95,
-              "weight": "20%",
-              "type": "Analyse",
-              "teacherNote": "Inférences justes et références précises au roman."
-            },
-            {
-              "id": 202,
-              "title": "Production écrite #1",
-              "date": "2026-11-28",
-              "score": 93,
-              "weight": "25%",
-              "type": "Production écrite",
-              "teacherNote": "Structure cohérente; soigner la ponctuation des citations."
-            },
-            {
-              "id": 203,
-              "title": "Exposé oral",
-              "date": "2026-12-11",
-              "score": 94,
-              "weight": "15%",
-              "type": "Oral",
-              "teacherNote": "Voix posée, bon rythme et contact visuel constant."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "SCT-404",
+          "code": "SCT-401",
           "subject": "Sciences & Tech.",
           "teacher": "Mme Lavoie",
           "teacherEmail": "j.lavoie@ecoleha.qc.ca",
           "credits": "4 unités",
           "weightTerm": "20%",
-          "avg": 91,
-          "prevAvg": 89,
-          "classAvg": 77,
-          "classMin": 55,
-          "classMax": 94,
-          "rankLabel": "2 / 28",
-          "comment": "Rapports de laboratoire exemplaires : précision des mesures, schémas normalisés impeccables et analyse critique rigoureuse.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Chercher des réponses (labo)",
               "weight": "40%",
-              "score": 90
+              "score": null
             },
             {
               "name": "Mettre à profit ses connaissances",
               "weight": "60%",
-              "score": 92
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 301,
-              "title": "Labo concentration",
-              "date": "2026-11-12",
-              "score": 90,
-              "weight": "15%",
-              "type": "Laboratoire",
-              "teacherNote": "Protocole respecté et tableau de données complet."
-            },
-            {
-              "id": 302,
-              "title": "Examen électricité",
-              "date": "2026-12-02",
-              "score": 92,
-              "weight": "30%",
-              "type": "Examen",
-              "teacherNote": "Bonne application de la loi d’Ohm dans les circuits mixtes."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "HST-404",
+          "code": "HST-401",
           "subject": "Histoire du Québec",
           "teacher": "M. Roy",
           "teacherEmail": "f.roy@ecoleha.qc.ca",
           "credits": "4 unités",
           "weightTerm": "20%",
-          "avg": 92,
-          "prevAvg": 90,
-          "classAvg": 81,
-          "classMin": 60,
-          "classMax": 94,
-          "rankLabel": "2 / 28",
-          "comment": "Excellente capacité à croiser plusieurs documents d’époque et à défendre une thèse historique nuancée.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Caractériser une période",
               "weight": "50%",
-              "score": 92
+              "score": null
             },
             {
               "name": "Interpréter une réalité sociale",
               "weight": "50%",
-              "score": 93
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 401,
-              "title": "Analyse de sources",
-              "date": "2026-11-18",
-              "score": 91,
-              "weight": "20%",
-              "type": "Analyse",
-              "teacherNote": "Bonne distinction entre point de vue politique et contexte social."
-            },
-            {
-              "id": 402,
-              "title": "Examen 1840–1945",
-              "date": "2026-12-05",
-              "score": 93,
-              "weight": "25%",
-              "type": "Examen",
-              "teacherNote": "Réponses argumentées et repères historiques maîtrisés."
-            }
-          ]
+          "items": []
         },
         {
-          "code": "ANG-404",
+          "code": "ANG-401",
           "subject": "Anglais enrichi",
           "teacher": "Mme Patel",
           "teacherEmail": "a.patel@ecoleha.qc.ca",
           "credits": "4 unités",
           "weightTerm": "20%",
-          "avg": 95,
-          "prevAvg": 94,
-          "classAvg": 85,
-          "classMin": 66,
-          "classMax": 97,
-          "rankLabel": "1 / 28",
-          "comment": "Outstanding academic writing and persuasive speaking. Ready for enrichment debates next term.",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
           "competencies": [
             {
               "name": "Interacts orally in English",
               "weight": "40%",
-              "score": 96
+              "score": null
             },
             {
               "name": "Reinvests understanding & writes",
               "weight": "60%",
-              "score": 94
+              "score": null
             }
           ],
-          "items": [
-            {
-              "id": 501,
-              "title": "Listening assessment",
-              "date": "2026-11-15",
-              "score": 96,
-              "weight": "20%",
-              "type": "Compréhension",
-              "teacherNote": "Strong grasp of nuance and implicit arguments."
-            },
-            {
-              "id": 502,
-              "title": "Essay draft review",
-              "date": "2026-12-04",
-              "score": 94,
-              "weight": "20%",
-              "type": "Production écrite",
-              "teacherNote": "Well-structured thesis; refine transition connectors."
-            }
-          ]
+          "items": []
         }
       ],
       "reportMeta": {
         "term": "Étape 2 · 2026–2027",
-        "mention": "Félicitations du conseil",
-        "directorComment": "Résultats exceptionnels dans l’ensemble des matières. L’entraide dont Sarah fait preuve au sein du groupe 401 est particulièrement appréciée par l’équipe pédagogique.",
-        "promotionNote": "Admissible aux projets d’enrichissement scientifique et littéraire.",
-        "updatedAt": "2026-12-18"
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
       },
       "attendance": [
         {
@@ -974,6 +948,2675 @@
           "note": "Compétition régionale de débat"
         }
       ]
+    },
+    "u-401-04": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-05": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-06": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-07": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-08": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-09": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-10": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-11": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-12": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-13": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-14": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-15": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-16": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-17": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-18": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-19": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
+    },
+    "u-401-20": {
+      "grades": [
+        {
+          "code": "MAT-401",
+          "subject": "Mathématiques SN",
+          "teacher": "M. Gagnon",
+          "teacherEmail": "m.gagnon@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Résoudre une situation-problème",
+              "weight": "30%",
+              "score": null
+            },
+            {
+              "name": "Déployer un raisonnement mathématique",
+              "weight": "70%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "FRA-401",
+          "subject": "Français",
+          "teacher": "Mme Bouchard",
+          "teacherEmail": "s.bouchard@ecoleha.qc.ca",
+          "credits": "6 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Lire et apprécier des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Écrire des textes variés",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Communiquer oralement",
+              "weight": "20%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "SCT-401",
+          "subject": "Sciences & Tech.",
+          "teacher": "Mme Lavoie",
+          "teacherEmail": "j.lavoie@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Chercher des réponses (labo)",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Mettre à profit ses connaissances",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "HST-401",
+          "subject": "Histoire du Québec",
+          "teacher": "M. Roy",
+          "teacherEmail": "f.roy@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Caractériser une période",
+              "weight": "50%",
+              "score": null
+            },
+            {
+              "name": "Interpréter une réalité sociale",
+              "weight": "50%",
+              "score": null
+            }
+          ],
+          "items": []
+        },
+        {
+          "code": "ANG-401",
+          "subject": "Anglais enrichi",
+          "teacher": "Mme Patel",
+          "teacherEmail": "a.patel@ecoleha.qc.ca",
+          "credits": "4 unités",
+          "weightTerm": "20%",
+          "avg": null,
+          "prevAvg": null,
+          "classAvg": null,
+          "classMin": null,
+          "classMax": null,
+          "rankLabel": "—",
+          "comment": "",
+          "competencies": [
+            {
+              "name": "Interacts orally in English",
+              "weight": "40%",
+              "score": null
+            },
+            {
+              "name": "Reinvests understanding & writes",
+              "weight": "60%",
+              "score": null
+            }
+          ],
+          "items": []
+        }
+      ],
+      "reportMeta": {
+        "term": "Étape 2 · 2026–2027",
+        "mention": "En attente de notes",
+        "directorComment": "",
+        "promotionNote": "Parcours régulier — Aucune évaluation saisie pour le moment.",
+        "updatedAt": "2026-12-22"
+      },
+      "attendance": []
     }
   },
   "schedule": [
@@ -1359,6 +4002,14 @@
           "date": "2026-12-18 16:05",
           "body": "Merci beaucoup Mme Bouchard ! J’ai déjà intégré mes deux citations et je vais relire ma conclusion ce soir avant le dépôt."
         }
+      ],
+      "status": "open",
+      "attachments": [
+        {
+          "name": "grille_evaluation_ch4.pdf",
+          "size": "420 Ko",
+          "kind": "PDF"
+        }
       ]
     },
     {
@@ -1384,7 +4035,9 @@
       ],
       "starredBy": [],
       "archivedBy": [],
-      "replies": []
+      "replies": [],
+      "status": "pending",
+      "attachments": []
     },
     {
       "id": 3,
@@ -1410,7 +4063,15 @@
       ],
       "starredBy": [],
       "archivedBy": [],
-      "replies": []
+      "replies": [],
+      "status": "open",
+      "attachments": [
+        {
+          "name": "horaire_special_decembre.pdf",
+          "size": "185 Ko",
+          "kind": "PDF"
+        }
+      ]
     },
     {
       "id": 4,
@@ -1437,7 +4098,9 @@
         "u-dir"
       ],
       "archivedBy": [],
-      "replies": []
+      "replies": [],
+      "status": "pending",
+      "attachments": []
     }
   ],
   "notes": [
@@ -1488,5 +4151,7 @@
       "body": "Tous les romans empruntés avant le congé sont automatiquement prolongés jusqu’au 15 janvier 2027.",
       "priority": "Normale"
     }
-  ]
+  ],
+  "tests": [],
+  "schemaVersion": 2
 }
