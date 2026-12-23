@@ -24,6 +24,14 @@ import {
   users,
 } from './src/db/schema.ts';
 import {
+  DEFAULT_EXTENDED_SCHOOL_SETTINGS,
+  DEFAULT_LEVELS_CONFIG,
+  DEFAULT_SUBJECTS_CONFIG,
+  type SchoolClassConfig,
+  type SchoolLevelConfig,
+  type SchoolSubjectConfig,
+} from './src/lib/school-defaults.ts';
+import {
   addBehaviorEntryInDb,
   computeBehaviorSummary,
   createBehaviorRuleInDb,
@@ -602,7 +610,11 @@ function buildPayload(data: any, user: any) {
       canManageSchoolEvents: isDirector,
       canManageSchoolSettings: isDirector,
     },
-    school: data.school,
+    school: (() => {
+      const s = { ...DEFAULT_EXTENDED_SCHOOL_SETTINGS, ...(data.school || {}) } as Record<string, any>;
+      if (user.role !== 'directeur') delete s.internalNotes;
+      return s;
+    })(),
     student: sanitizeUser(user),
     schedule: data.schedule,
     events: data.events.filter((e: any) => e.isSchool || !e.ownerId || e.ownerId === user.id || isDirector),
@@ -1503,6 +1515,105 @@ app.delete(
   })
 );
 
+function sanitizeLevelsConfig(raw: any): SchoolLevelConfig[] {
+  if (!Array.isArray(raw)) return DEFAULT_LEVELS_CONFIG;
+  const out: SchoolLevelConfig[] = [];
+  raw.slice(0, 12).forEach((lvl, idx) => {
+    const name = cleanStr(lvl?.name, 60);
+    if (!name) return;
+    const id = cleanStr(lvl?.id, 40).replace(/[^a-zA-Z0-9_-]/g, '') || `lvl-${idx + 1}`;
+    const cycle = cleanStr(lvl?.cycle, 40) || '2e cycle';
+    const levelOrder = Math.max(1, Math.min(12, Math.round(Number(lvl?.levelOrder) || idx + 1)));
+    const rawClasses = Array.isArray(lvl?.classes) ? lvl.classes : [];
+    const classes: SchoolClassConfig[] = rawClasses.slice(0, 20).map((c: any, cIdx: number) => {
+      const fallbackCode = `${levelOrder}${String(cIdx + 1).padStart(2, '0')}`;
+      const code = cleanStr(c?.code, 20) || fallbackCode;
+      return {
+        code,
+        label: cleanStr(c?.label, 90) || `${name} — Groupe ${code}`,
+        homeroom: cleanStr(c?.homeroom, 30),
+        capacity: Math.max(5, Math.min(60, Math.round(Number(c?.capacity) || 30))),
+        tutor: cleanStr(c?.tutor, 80),
+        program: cleanStr(c?.program, 60) || 'Régulier',
+      };
+    });
+    const classCount = classes.length || Math.max(0, Math.min(20, Math.round(Number(lvl?.classCount) || 0)));
+    out.push({ id, name, cycle, levelOrder, classCount, classes });
+  });
+  return out;
+}
+
+function sanitizeSubjectsConfig(raw: any): SchoolSubjectConfig[] {
+  if (!Array.isArray(raw)) return DEFAULT_SUBJECTS_CONFIG;
+  const out: SchoolSubjectConfig[] = [];
+  const hexRe = /^#[0-9a-fA-F]{6}$/;
+  raw.slice(0, 40).forEach((s, idx) => {
+    const name = cleanStr(s?.name, 80);
+    if (!name) return;
+    const id = cleanStr(s?.id, 40).replace(/[^a-zA-Z0-9_-]/g, '') || `sub-${idx + 1}`;
+    const rawColor = cleanStr(s?.color, 10);
+    const passRaw = s?.passMarkOverride;
+    const passMarkOverride =
+      passRaw !== null && passRaw !== undefined && passRaw !== '' && Number.isFinite(Number(passRaw))
+        ? Math.max(50, Math.min(85, Math.round(Number(passRaw))))
+        : null;
+    out.push({
+      id,
+      code: cleanStr(s?.code, 24).toUpperCase() || `MAT-${idx + 1}`,
+      name,
+      shortName: cleanStr(s?.shortName, 30) || name.slice(0, 14),
+      department: cleanStr(s?.department, 60) || 'Général',
+      cycle: cleanStr(s?.cycle, 40) || '2e cycle',
+      credits: Math.max(0, Math.min(20, Number(s?.credits) || 4)),
+      weeklyPeriods: Math.max(0, Math.min(20, Math.round(Number(s?.weeklyPeriods) || 4))),
+      weightPercent: Math.max(0, Math.min(100, Math.round(Number(s?.weightPercent) || 100))),
+      color: hexRe.test(rawColor) ? rawColor : '#1B365D',
+      isMandatory: s?.isMandatory !== false,
+      passMarkOverride,
+      defaultTeacher: cleanStr(s?.defaultTeacher, 80),
+    });
+  });
+  return out;
+}
+
+function clampInt(val: any, min: number, max: number, fallback: number): number {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+function cleanTime(val: any, fallback: string): string {
+  const s = cleanStr(val, 10);
+  return /^\d{2}:\d{2}$/.test(s) ? s : fallback;
+}
+
+function cleanDateStr(val: any, fallback: string): string {
+  const s = cleanStr(val, 12);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : fallback;
+}
+
+function cleanWebsiteUrl(val: any): string {
+  const s = cleanStr(val, 160);
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+
+app.get(
+  '/api/school/settings',
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const rows = await db.select().from(schoolSettings).where(eq(schoolSettings.id, 1)).limit(1);
+    const cur = rows[0];
+    if (!cur) return res.status(404).json({ error: 'Paramètres de l’école introuvables.' });
+    const safe = { ...DEFAULT_EXTENDED_SCHOOL_SETTINGS, ...cur } as Record<string, any>;
+    if (req.user.role !== 'directeur') {
+      delete safe.internalNotes;
+    }
+    res.json(safe);
+  })
+);
+
 app.patch(
   '/api/school/settings',
   requireAuth,
@@ -1511,26 +1622,102 @@ app.patch(
     const rows = await db.select().from(schoolSettings).where(eq(schoolSettings.id, 1)).limit(1);
     const cur = rows[0];
     if (!cur) return res.status(404).json({ error: 'Paramètres de l’école introuvables.' });
-    const currentStep = req.body.currentStep !== undefined
-      ? Math.max(1, Math.min(3, Number(req.body.currentStep) || 2))
-      : cur.currentStep;
-    const year = req.body.year !== undefined ? cleanStr(req.body.year, 30) : cur.year;
-    const term = req.body.term !== undefined ? cleanStr(req.body.term, 60) : `Étape ${currentStep} · ${year}`;
+    const b = req.body || {};
+
+    const currentStep = b.currentStep !== undefined ? clampInt(b.currentStep, 1, 3, cur.currentStep) : cur.currentStep;
+    const year = b.year !== undefined ? cleanStr(b.year, 30) || cur.year : cur.year;
+    const term = b.term !== undefined ? cleanStr(b.term, 60) || `Étape ${currentStep} · ${year}` : `Étape ${currentStep} · ${year}`;
+
+    const step1Weight = b.step1Weight !== undefined ? clampInt(b.step1Weight, 0, 100, cur.step1Weight ?? 20) : (cur.step1Weight ?? 20);
+    const step2Weight = b.step2Weight !== undefined ? clampInt(b.step2Weight, 0, 100, cur.step2Weight ?? 20) : (cur.step2Weight ?? 20);
+    const step3Weight = b.step3Weight !== undefined ? clampInt(b.step3Weight, 0, 100, cur.step3Weight ?? 60) : (cur.step3Weight ?? 60);
+    if (b.step1Weight !== undefined || b.step2Weight !== undefined || b.step3Weight !== undefined) {
+      if (step1Weight + step2Weight + step3Weight !== 100) {
+        return res.status(400).json({
+          error: `La somme des pondérations des 3 étapes doit égaler 100 % (actuellement ${step1Weight + step2Weight + step3Weight} %).`,
+        });
+      }
+    }
+
+    const levelsConfig = b.levelsConfig !== undefined ? sanitizeLevelsConfig(b.levelsConfig) : (cur.levelsConfig || DEFAULT_LEVELS_CONFIG);
+    const subjectsConfig = b.subjectsConfig !== undefined ? sanitizeSubjectsConfig(b.subjectsConfig) : (cur.subjectsConfig || DEFAULT_SUBJECTS_CONFIG);
+    const levelsCount = b.levelsConfig !== undefined
+      ? levelsConfig.length
+      : (b.levelsCount !== undefined ? clampInt(b.levelsCount, 1, 12, cur.levelsCount ?? 5) : (cur.levelsCount ?? 5));
+
+    const allowedRounding = ['Entier', '1 décimale', 'Seuil supérieur'];
+    const roundingMode = b.roundingMode !== undefined && allowedRounding.includes(String(b.roundingMode))
+      ? String(b.roundingMode)
+      : (cur.roundingMode || 'Entier');
+
     const patch = {
-      name: req.body.name !== undefined ? cleanStr(req.body.name, 100) || cur.name : cur.name,
-      city: req.body.city !== undefined ? cleanStr(req.body.city, 100) : cur.city,
+      // Identité & coordonnées
+      name: b.name !== undefined ? cleanStr(b.name, 100) || cur.name : cur.name,
+      city: b.city !== undefined ? cleanStr(b.city, 100) : cur.city,
       year,
       term,
-      schoolBoard: req.body.schoolBoard !== undefined ? cleanStr(req.body.schoolBoard, 160) : cur.schoolBoard,
-      schoolCode: req.body.schoolCode !== undefined ? cleanStr(req.body.schoolCode, 30) : cur.schoolCode,
-      educationLevel: req.body.educationLevel !== undefined ? cleanStr(req.body.educationLevel, 100) : cur.educationLevel,
-      passingMark: req.body.passingMark !== undefined ? Math.max(50, Math.min(80, Math.round(Number(req.body.passingMark) || 60))) : cur.passingMark,
+      schoolBoard: b.schoolBoard !== undefined ? cleanStr(b.schoolBoard, 160) : cur.schoolBoard,
+      schoolCode: b.schoolCode !== undefined ? cleanStr(b.schoolCode, 30) : cur.schoolCode,
+      educationLevel: b.educationLevel !== undefined ? cleanStr(b.educationLevel, 100) : cur.educationLevel,
+      address: b.address !== undefined ? cleanStr(b.address, 180) : cur.address,
+      postalCode: b.postalCode !== undefined ? cleanStr(b.postalCode, 20) : cur.postalCode,
+      phone: b.phone !== undefined ? cleanStr(b.phone, 40) : cur.phone,
+      website: b.website !== undefined ? cleanWebsiteUrl(b.website) : cur.website,
+      contactEmail: b.contactEmail !== undefined ? cleanStr(b.contactEmail, 120) : cur.contactEmail,
+      directorName: b.directorName !== undefined ? cleanStr(b.directorName, 100) : cur.directorName,
+      schoolMotto: b.schoolMotto !== undefined ? cleanStr(b.schoolMotto, 160) : cur.schoolMotto,
+      defaultLanguage: b.defaultLanguage !== undefined ? cleanStr(b.defaultLanguage, 60) || 'Français' : cur.defaultLanguage,
+      timezone: b.timezone !== undefined ? cleanStr(b.timezone, 60) || 'America/Toronto' : cur.timezone,
+      // Niveaux, classes & matières
+      levelsCount,
+      classesPerLevelDefault: b.classesPerLevelDefault !== undefined ? clampInt(b.classesPerLevelDefault, 1, 20, cur.classesPerLevelDefault ?? 2) : (cur.classesPerLevelDefault ?? 2),
+      maxStudentsPerClass: b.maxStudentsPerClass !== undefined ? clampInt(b.maxStudentsPerClass, 5, 60, cur.maxStudentsPerClass ?? 32) : (cur.maxStudentsPerClass ?? 32),
+      levelsConfig,
+      subjectsConfig,
+      // Calendrier & horaire
       currentStep,
-      termSchoolDays: req.body.termSchoolDays !== undefined ? Math.max(10, Math.min(200, Math.round(Number(req.body.termSchoolDays) || 60))) : cur.termSchoolDays,
-      firstCommDeadline: req.body.firstCommDeadline !== undefined ? cleanStr(req.body.firstCommDeadline, 20) : cur.firstCommDeadline,
-      step1Deadline: req.body.step1Deadline !== undefined ? cleanStr(req.body.step1Deadline, 20) : cur.step1Deadline,
-      step2Deadline: req.body.step2Deadline !== undefined ? cleanStr(req.body.step2Deadline, 20) : cur.step2Deadline,
-      step3Deadline: req.body.step3Deadline !== undefined ? cleanStr(req.body.step3Deadline, 20) : cur.step3Deadline,
+      schoolDaysPerYear: b.schoolDaysPerYear !== undefined ? clampInt(b.schoolDaysPerYear, 50, 250, cur.schoolDaysPerYear ?? 180) : (cur.schoolDaysPerYear ?? 180),
+      termSchoolDays: b.termSchoolDays !== undefined ? clampInt(b.termSchoolDays, 10, 200, cur.termSchoolDays) : cur.termSchoolDays,
+      cycleLengthDays: b.cycleLengthDays !== undefined ? clampInt(b.cycleLengthDays, 1, 15, cur.cycleLengthDays ?? 5) : (cur.cycleLengthDays ?? 5),
+      periodsPerDay: b.periodsPerDay !== undefined ? clampInt(b.periodsPerDay, 1, 10, cur.periodsPerDay ?? 4) : (cur.periodsPerDay ?? 4),
+      periodDurationMinutes: b.periodDurationMinutes !== undefined ? clampInt(b.periodDurationMinutes, 30, 120, cur.periodDurationMinutes ?? 75) : (cur.periodDurationMinutes ?? 75),
+      schoolStartTime: b.schoolStartTime !== undefined ? cleanTime(b.schoolStartTime, cur.schoolStartTime || '08:30') : cur.schoolStartTime,
+      schoolEndTime: b.schoolEndTime !== undefined ? cleanTime(b.schoolEndTime, cur.schoolEndTime || '15:40') : cur.schoolEndTime,
+      lunchStartTime: b.lunchStartTime !== undefined ? cleanTime(b.lunchStartTime, cur.lunchStartTime || '12:00') : cur.lunchStartTime,
+      lunchDurationMinutes: b.lunchDurationMinutes !== undefined ? clampInt(b.lunchDurationMinutes, 20, 120, cur.lunchDurationMinutes ?? 60) : (cur.lunchDurationMinutes ?? 60),
+      firstCommDeadline: b.firstCommDeadline !== undefined ? cleanDateStr(b.firstCommDeadline, cur.firstCommDeadline || '2026-10-15') : cur.firstCommDeadline,
+      step1Deadline: b.step1Deadline !== undefined ? cleanDateStr(b.step1Deadline, cur.step1Deadline || '2026-11-20') : cur.step1Deadline,
+      step2Deadline: b.step2Deadline !== undefined ? cleanDateStr(b.step2Deadline, cur.step2Deadline || '2027-03-15') : cur.step2Deadline,
+      step3Deadline: b.step3Deadline !== undefined ? cleanDateStr(b.step3Deadline, cur.step3Deadline || '2027-07-10') : cur.step3Deadline,
+      // Évaluation & MEQ
+      passingMark: b.passingMark !== undefined ? clampInt(b.passingMark, 50, 85, cur.passingMark) : cur.passingMark,
+      step1Weight,
+      step2Weight,
+      step3Weight,
+      roundingMode,
+      showClassRank: b.showClassRank !== undefined ? Boolean(b.showClassRank) : Boolean(cur.showClassRank),
+      showClassStats: b.showClassStats !== undefined ? Boolean(b.showClassStats) : Boolean(cur.showClassStats),
+      requireDirectorValidation: b.requireDirectorValidation !== undefined ? Boolean(b.requireDirectorValidation) : Boolean(cur.requireDirectorValidation),
+      // Assiduité, conduite & règles pédagogiques
+      absenceAlertThreshold: b.absenceAlertThreshold !== undefined ? clampInt(b.absenceAlertThreshold, 1, 50, cur.absenceAlertThreshold ?? 3) : (cur.absenceAlertThreshold ?? 3),
+      lateAlertThreshold: b.lateAlertThreshold !== undefined ? clampInt(b.lateAlertThreshold, 1, 50, cur.lateAlertThreshold ?? 4) : (cur.lateAlertThreshold ?? 4),
+      negativePointsAlertThreshold: b.negativePointsAlertThreshold !== undefined ? clampInt(b.negativePointsAlertThreshold, 1, 100, cur.negativePointsAlertThreshold ?? 6) : (cur.negativePointsAlertThreshold ?? 6),
+      positivePointsBonusLabel: b.positivePointsBonusLabel !== undefined ? cleanStr(b.positivePointsBonusLabel, 100) : cur.positivePointsBonusLabel,
+      uniformRequired: b.uniformRequired !== undefined ? Boolean(b.uniformRequired) : Boolean(cur.uniformRequired),
+      allowLateSubmissions: b.allowLateSubmissions !== undefined ? Boolean(b.allowLateSubmissions) : Boolean(cur.allowLateSubmissions),
+      latePenaltyPerDay: b.latePenaltyPerDay !== undefined ? clampInt(b.latePenaltyPerDay, 0, 50, cur.latePenaltyPerDay ?? 10) : (cur.latePenaltyPerDay ?? 10),
+      maxAssignmentWeight: b.maxAssignmentWeight !== undefined ? clampInt(b.maxAssignmentWeight, 5, 100, cur.maxAssignmentWeight ?? 40) : (cur.maxAssignmentWeight ?? 40),
+      // Portail, communication, fichiers & sécurité
+      allowStudentRegistration: b.allowStudentRegistration !== undefined ? Boolean(b.allowStudentRegistration) : Boolean(cur.allowStudentRegistration),
+      allowParentAcknowledgment: b.allowParentAcknowledgment !== undefined ? Boolean(b.allowParentAcknowledgment) : Boolean(cur.allowParentAcknowledgment),
+      allowStudentMessagingTeachers: b.allowStudentMessagingTeachers !== undefined ? Boolean(b.allowStudentMessagingTeachers) : Boolean(cur.allowStudentMessagingTeachers),
+      allowPrivateCourseQuestions: b.allowPrivateCourseQuestions !== undefined ? Boolean(b.allowPrivateCourseQuestions) : Boolean(cur.allowPrivateCourseQuestions),
+      maxUploadSizeMb: b.maxUploadSizeMb !== undefined ? clampInt(b.maxUploadSizeMb, 1, 5, cur.maxUploadSizeMb ?? 5) : (cur.maxUploadSizeMb ?? 5),
+      allowedFileFormats: b.allowedFileFormats !== undefined ? cleanStr(b.allowedFileFormats, 160) : cur.allowedFileFormats,
+      sessionTimeoutHours: b.sessionTimeoutHours !== undefined ? clampInt(b.sessionTimeoutHours, 1, 720, cur.sessionTimeoutHours ?? 72) : (cur.sessionTimeoutHours ?? 72),
+      maintenanceMode: b.maintenanceMode !== undefined ? Boolean(b.maintenanceMode) : Boolean(cur.maintenanceMode),
+      reportFooterNote: b.reportFooterNote !== undefined ? cleanStr(b.reportFooterNote, 400) : cur.reportFooterNote,
+      internalNotes: b.internalNotes !== undefined ? cleanStr(b.internalNotes, 2000) : cur.internalNotes,
       updatedAt: new Date(),
     };
     const updated = await db.update(schoolSettings).set(patch).where(eq(schoolSettings.id, 1)).returning();

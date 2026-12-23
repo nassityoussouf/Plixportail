@@ -22,6 +22,7 @@ import {
   studentSubjectRecords,
   users,
 } from './schema.ts';
+import { DEFAULT_EXTENDED_SCHOOL_SETTINGS } from '../lib/school-defaults.ts';
 
 export const DEFAULT_BEHAVIOR_RULES = [
   {
@@ -889,7 +890,8 @@ export async function loadAllPortalDataFromPg() {
       step1Deadline: '2026-11-20',
       step2Deadline: '2027-03-15',
       step3Deadline: '2027-07-10',
-      schemaVersion: 3,
+      ...DEFAULT_EXTENDED_SCHOOL_SETTINGS,
+      schemaVersion: 4,
     };
 
     const mappedUsers = userRows.map((u) => ({
@@ -1055,8 +1057,10 @@ export async function loadAllPortalDataFromPg() {
     }
 
     return {
-      schemaVersion: school.schemaVersion || 3,
+      schemaVersion: school.schemaVersion || 4,
       school: {
+        ...DEFAULT_EXTENDED_SCHOOL_SETTINGS,
+        ...school,
         name: school.name,
         term: school.term,
         year: school.year,

@@ -53,7 +53,10 @@ const state = {
   resEditPendingFile: undefined,
   assignPendingFile: undefined,
   previewBlobUrl: null,
-  previewFileMeta: null
+  previewFileMeta: null,
+  schoolSettingsTab: 'identity', // 'identity' | 'structure' | 'subjects' | 'calendar' | 'evaluation' | 'policies'
+  schoolSettingsDraft: null,
+  schoolSettingsDirty: false
 };
 
 const SUBJECT_OPTIONS = [
@@ -63,6 +66,29 @@ const SUBJECT_OPTIONS = [
   'Histoire du Québec',
   'Anglais enrichi'
 ];
+
+function schoolSubjectsList() {
+  const cfg = state.data && state.data.school && state.data.school.subjectsConfig;
+  if (Array.isArray(cfg) && cfg.length) {
+    const names = cfg.map(s => String(s.name || '').trim()).filter(Boolean);
+    if (names.length) return names;
+  }
+  return SUBJECT_OPTIONS;
+}
+
+function schoolGroupsList() {
+  const cfg = state.data && state.data.school && state.data.school.levelsConfig;
+  if (Array.isArray(cfg) && cfg.length) {
+    const labels = [];
+    cfg.forEach(lvl => {
+      (lvl.classes || []).forEach(c => {
+        if (c.label) labels.push(String(c.label));
+      });
+    });
+    if (labels.length) return labels;
+  }
+  return ['Secondaire 4 — Groupe 401', 'Secondaire 4 — Groupe 402', 'Secondaire 5 — Groupe 501', 'Secondaire 3 — Groupe 302'];
+}
 
 const MSG_STATUS_LABEL = {
   open: 'Ouvert',
@@ -89,7 +115,8 @@ const NAV_ICONS = {
   attendance: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
   announcements: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
   questions: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-  profile: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>'
+  profile: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+  'school-settings': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
 };
 
 function safeAvatarSrc(dataUrl) {
@@ -959,7 +986,8 @@ function navConfig() {
       { id: 'schedule', label: 'Agenda & Horaire' },
       { id: 'attendance', label: 'Assiduité & Pointage' },
       { id: 'announcements', label: 'Communiqués' },
-      { id: 'profile', label: 'Mon profil & École' }
+      { id: 'profile', label: 'Mon profil & École' },
+      { id: 'school-settings', label: 'Paramètres de l’école', isSub: true }
     ];
   }
   if (isTeacher()) {
@@ -1067,7 +1095,7 @@ function renderNav() {
   const nav = document.getElementById('main-nav');
   const activeNav = state.view === 'assignment-form' ? 'assignments' : state.view;
   nav.innerHTML = navConfig().map(item => `
-    <button type="button" class="nav-item ${activeNav === item.id ? 'active' : ''}" data-view="${item.id}">
+    <button type="button" class="nav-item ${item.isSub ? 'is-sub' : ''} ${activeNav === item.id ? 'active' : ''}" data-view="${item.id}">
       <span class="nav-item-label">${NAV_ICONS[item.id] || ''}<span>${esc(item.label)}</span></span>
       ${item.count ? `<span class="nav-count">${item.count}</span>` : ''}
     </button>
@@ -1648,10 +1676,7 @@ function viewStudents() {
             <input name="name" placeholder="Nom complet de l’élève" required />
             <input name="email" type="email" placeholder="Courriel scolaire" required />
             <select name="grade">
-              <option>Secondaire 4 — Groupe 401</option>
-              <option>Secondaire 4 — Groupe 402</option>
-              <option>Secondaire 5 — Groupe 501</option>
-              <option>Secondaire 3 — Groupe 302</option>
+              ${schoolGroupsList().map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}
             </select>
             <input name="password" type="password" placeholder="Mot de passe initial (optionnel)" minlength="6" />
           </div>
@@ -2022,8 +2047,9 @@ function viewGradebook() {
   const teacher = isTeacher();
   const studentData = state.data.studentData || {};
 
-  const defaultSubj = teacher && state.data.user.subject ? state.data.user.subject : SUBJECT_OPTIONS[0];
-  if (!state.gradebookSubject || !SUBJECT_OPTIONS.includes(state.gradebookSubject)) {
+  const gbSubjects = schoolSubjectsList();
+  const defaultSubj = teacher && state.data.user.subject ? state.data.user.subject : gbSubjects[0];
+  if (!state.gradebookSubject || !gbSubjects.includes(state.gradebookSubject)) {
     state.gradebookSubject = defaultSubj;
   }
   const activeSubject = state.gradebookSubject;
@@ -2432,7 +2458,7 @@ function viewGradebook() {
     <div class="toolbar">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <select id="gb-subject-select" class="gb-subject-select" aria-label="Matière du carnet">
-          ${SUBJECT_OPTIONS.map(s => `
+          ${gbSubjects.map(s => `
             <option value="${esc(s)}" ${s === activeSubject ? 'selected' : ''}>${esc(s)}${teacher && canEditGradeSubject(s) ? ' (Ma matière)' : ''}</option>
           `).join('')}
         </select>
@@ -3309,7 +3335,7 @@ function viewSchedule() {
             <input name="period" placeholder="Période (ex. P1)" value="P1" required />
             <input name="time" placeholder="Heure (ex. 08:30–09:45)" value="08:30–09:45" required />
             <select name="subject" required>
-              ${SUBJECT_OPTIONS.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}
+              ${schoolSubjectsList().map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}
             </select>
             <input name="room" placeholder="Local (ex. 204)" value="204" required />
             <input name="teacher" placeholder="Enseignant" required />
@@ -3623,14 +3649,16 @@ function viewAssignmentForm() {
   const staff = isStaff();
   const teacher = isTeacher();
   const draftKey = isEdit ? `assignment-form-${existing.id}` : 'assignment-form-new';
+  const dynamicSubjects = schoolSubjectsList();
+  const dynamicGroups = schoolGroupsList();
   const defaultSubject = teacher && state.data.user.subject
     ? state.data.user.subject
-    : (existing ? existing.subject : SUBJECT_OPTIONS[0]);
+    : (existing ? existing.subject : dynamicSubjects[0]);
   const defaultDue = existing ? existing.due : '2026-12-28';
   const defaultIsSchool = existing ? Boolean(existing.isSchool) : staff;
 
   const typeOptions = ['Devoir noté', 'Exercice', 'Laboratoire', 'Projet', 'Lecture', 'Oral', 'Production écrite', 'Tâche personnelle'];
-  const groupOptions = ['Secondaire 4 — Groupe 401', 'Secondaire 4 — Groupe 402', 'Secondaire 5 — Groupe 501', 'Tous les groupes'];
+  const groupOptions = [...new Set([...dynamicGroups, ...(existing && existing.group ? [existing.group] : []), 'Tous les groupes'])];
   const submissionOptions = ['Portail en ligne', 'En classe (papier)', 'Présentation orale', 'Courriel scolaire', 'Aucune remise'];
   const lateOptions = ['Accepté avec pénalité', 'Non accepté', 'Accepté sans pénalité', 'À discuter avec l’enseignant'];
   const durationOptions = ['', '15 min', '30 min', '45 min', '1 h', '1 h 30', '2 h', '3 h+'];
@@ -3668,7 +3696,7 @@ function viewAssignmentForm() {
                     <input name="subject" value="${esc(defaultSubject)}" readonly />
                   ` : `
                     <select name="subject" required>
-                      ${SUBJECT_OPTIONS.map(s => `<option value="${esc(s)}" ${s === defaultSubject ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                      ${[...new Set([...dynamicSubjects, defaultSubject].filter(Boolean))].map(s => `<option value="${esc(s)}" ${s === defaultSubject ? 'selected' : ''}>${esc(s)}</option>`).join('')}
                     </select>
                   `}
                 </div>
@@ -3684,7 +3712,7 @@ function viewAssignmentForm() {
                 <div class="field">
                   <label>Groupe visé</label>
                   <select name="group">
-                    ${groupOptions.map(g => `<option value="${esc(g)}" ${(existing ? existing.group : 'Secondaire 4 — Groupe 401') === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}
+                    ${groupOptions.map(g => `<option value="${esc(g)}" ${(existing ? existing.group : (dynamicGroups[0] || 'Secondaire 4 — Groupe 401')) === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}
                   </select>
                 </div>
                 ${staff ? `
@@ -4600,7 +4628,7 @@ function viewQuestions() {
           <div class="field">
             <label>Matière</label>
             <select name="subject" required>
-              ${SUBJECT_OPTIONS.map(s => `<option value="${esc(s)}" ${(isTeacher() && me.subject === s) ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+              ${schoolSubjectsList().map(s => `<option value="${esc(s)}" ${(isTeacher() && me.subject === s) ? 'selected' : ''}>${esc(s)}</option>`).join('')}
             </select>
           </div>
           <div class="field">
@@ -4639,7 +4667,7 @@ function viewQuestions() {
       </div>
       <select id="qa-subject-filter" class="msg-filter-select" aria-label="Filtrer par matière">
         <option value="all" ${subjFilter === 'all' ? 'selected' : ''}>Toutes matières</option>
-        ${SUBJECT_OPTIONS.map(s => `<option value="${esc(s)}" ${subjFilter === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+        ${schoolSubjectsList().map(s => `<option value="${esc(s)}" ${subjFilter === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
       </select>
     </div>
 
@@ -4804,74 +4832,454 @@ function viewProfile() {
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2>Paramètres officiels de l’établissement (MEQ)</h2>
-            <div class="list-meta">Affichés sur l’en-tête de tous les bulletins officiels et communications</div>
+            <h2>Paramètres de l’école</h2>
+            <div class="list-meta">Page dédiée de configuration complète : niveaux, classes par niveau, matières, horaire, MEQ et règles du portail</div>
           </div>
           <span class="status-text status-ok">Direction</span>
         </div>
-        <form id="school-settings-form" data-draft-key="school-settings-form" class="panel-body" style="display:flex; flex-direction:column; gap:12px;">
-          <div class="profile-form-grid">
-            <div class="field">
-              <label>Nom de l’école</label>
-              <input name="name" value="${esc(school.name || 'École HA')}" required />
-            </div>
-            <div class="field">
-              <label>Centre de services scolaire (CSS)</label>
-              <input name="schoolBoard" value="${esc(school.schoolBoard || '')}" placeholder="CSS de Montréal" />
-            </div>
-            <div class="field">
-              <label>Code d’établissement MEQ</label>
-              <input name="schoolCode" value="${esc(school.schoolCode || '660-401')}" />
-            </div>
-            <div class="field">
-              <label>Ville</label>
-              <input name="city" value="${esc(school.city || 'Montréal')}" />
-            </div>
-            <div class="field">
-              <label>Ordre d’enseignement</label>
-              <input name="educationLevel" value="${esc(school.educationLevel || 'Enseignement secondaire')}" />
-            </div>
-            <div class="field">
-              <label>Année scolaire</label>
-              <input name="year" value="${esc(school.year || '2026–2027')}" />
-            </div>
-            <div class="field">
-              <label>Étape courante</label>
-              <select name="currentStep">
-                <option value="1" ${Number(school.currentStep) === 1 ? 'selected' : ''}>Étape 1 (20%)</option>
-                <option value="2" ${Number(school.currentStep) === 2 ? 'selected' : ''}>Étape 2 (20%)</option>
-                <option value="3" ${Number(school.currentStep) === 3 ? 'selected' : ''}>Étape 3 (60%)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Note de passage MEQ (%)</label>
-              <input name="passingMark" type="number" min="50" max="80" value="${esc(school.passingMark || 60)}" />
-            </div>
-            <div class="field">
-              <label>Jours de classe / étape</label>
-              <input name="termSchoolDays" type="number" min="10" max="200" value="${esc(school.termSchoolDays || 60)}" />
-            </div>
-            <div class="field">
-              <label>Échéance 1re comm.</label>
-              <input name="firstCommDeadline" type="date" value="${esc(school.firstCommDeadline || '2026-10-15')}" />
-            </div>
-            <div class="field">
-              <label>Échéance Étape 1</label>
-              <input name="step1Deadline" type="date" value="${esc(school.step1Deadline || '2026-11-20')}" />
-            </div>
-            <div class="field">
-              <label>Échéance Étape 2</label>
-              <input name="step2Deadline" type="date" value="${esc(school.step2Deadline || '2027-03-15')}" />
-            </div>
-            <div class="field">
-              <label>Échéance Étape 3</label>
-              <input name="step3Deadline" type="date" value="${esc(school.step3Deadline || '2027-07-10')}" />
-            </div>
-          </div>
-          <button type="submit" class="btn" style="align-self:flex-start;">Enregistrer les paramètres de l’école</button>
-        </form>
+        <div class="panel-body">
+          ${(() => {
+            const lvls = Array.isArray(school.levelsConfig) ? school.levelsConfig : [];
+            const totalClasses = lvls.reduce((acc, l) => acc + ((l.classes || []).length), 0);
+            const totalSubjects = Array.isArray(school.subjectsConfig) ? school.subjectsConfig.length : 0;
+            const totalCap = lvls.reduce((acc, l) => acc + (l.classes || []).reduce((s, c) => s + (Number(c.capacity) || 0), 0), 0);
+            return `
+              <div class="ss-profile-launch">
+                <div>
+                  <div class="list-title" style="font-size:15px;">${esc(school.name || 'École HA')} · ${esc(school.schoolCode || '660-401')}</div>
+                  <div class="meta-inline" style="margin-top:6px;">
+                    <span class="tabular">${lvls.length} niveaux</span>
+                    <span>·</span>
+                    <span class="tabular">${totalClasses} classes / groupes</span>
+                    <span>·</span>
+                    <span class="tabular">${totalCap} places max</span>
+                    <span>·</span>
+                    <span class="tabular">${totalSubjects} matières</span>
+                    <span>·</span>
+                    <span class="tabular">Passage ${esc(school.passingMark || 60)} %</span>
+                    <span>·</span>
+                    <span class="tabular">Étape ${esc(school.currentStep || 2)}</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-lg" onclick="openSchoolSettings()">Ouvrir les paramètres de l’école →</button>
+              </div>
+            `;
+          })()}
+        </div>
       </div>
     ` : ''}
+  `;
+}
+
+function getSchoolSettingsDraft() {
+  if (!state.schoolSettingsDraft) {
+    state.schoolSettingsDraft = JSON.parse(JSON.stringify((state.data && state.data.school) || {}));
+    if (!Array.isArray(state.schoolSettingsDraft.levelsConfig)) state.schoolSettingsDraft.levelsConfig = [];
+    if (!Array.isArray(state.schoolSettingsDraft.subjectsConfig)) state.schoolSettingsDraft.subjectsConfig = [];
+  }
+  return state.schoolSettingsDraft;
+}
+
+function viewSchoolSettings() {
+  if (!isDirector()) {
+    return `
+      <div class="panel">
+        <div class="empty">
+          Cette section est réservée à la direction de l’établissement.<br />
+          <button type="button" class="btn btn-outline" style="margin-top:12px;" onclick="go('profile')">← Retour à Mon profil</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const d = getSchoolSettingsDraft();
+  const tab = state.schoolSettingsTab || 'identity';
+  const lvls = Array.isArray(d.levelsConfig) ? d.levelsConfig : [];
+  const subs = Array.isArray(d.subjectsConfig) ? d.subjectsConfig : [];
+  const totalClasses = lvls.reduce((acc, l) => acc + ((l.classes || []).length), 0);
+  const totalCap = lvls.reduce((acc, l) => acc + (l.classes || []).reduce((s, c) => s + (Number(c.capacity) || 0), 0), 0);
+  const totalCredits = subs.reduce((acc, s) => acc + (Number(s.credits) || 0), 0);
+  const wSum = (Number(d.step1Weight) || 0) + (Number(d.step2Weight) || 0) + (Number(d.step3Weight) || 0);
+
+  const tabs = [
+    { id: 'identity', label: 'Identité & coordonnées' },
+    { id: 'structure', label: `Niveaux & classes (${lvls.length} / ${totalClasses})` },
+    { id: 'subjects', label: `Matières (${subs.length})` },
+    { id: 'calendar', label: 'Calendrier & horaire' },
+    { id: 'evaluation', label: 'Évaluation & MEQ' },
+    { id: 'policies', label: 'Conduite, fichiers & portail' }
+  ];
+
+  const sw = (field, title, desc) => `
+    <label class="ss-switch-item">
+      <div>
+        <div class="ss-switch-title">${esc(title)}</div>
+        <div class="ss-switch-desc">${esc(desc)}</div>
+      </div>
+      <input type="checkbox" data-ss-bool="${esc(field)}" ${d[field] ? 'checked' : ''} />
+    </label>
+  `;
+
+  let bodyHtml = '';
+  if (tab === 'identity') {
+    bodyHtml = `
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Identité officielle et coordonnées</h2>
+            <div class="list-meta">14 paramètres utilisés sur l’en-tête du portail, les communiqués et les bulletins MEQ</div>
+          </div>
+        </div>
+        <div class="panel-body ss-section-grid">
+          <div class="field"><label>Nom de l’établissement</label><input data-ss-field="name" value="${esc(d.name || '')}" /></div>
+          <div class="field"><label>Centre de services scolaire (CSS)</label><input data-ss-field="schoolBoard" value="${esc(d.schoolBoard || '')}" /></div>
+          <div class="field"><label>Code d’établissement MEQ</label><input data-ss-field="schoolCode" value="${esc(d.schoolCode || '')}" placeholder="Ex. 660-401" /></div>
+          <div class="field"><label>Ordre d’enseignement</label><input data-ss-field="educationLevel" value="${esc(d.educationLevel || '')}" /></div>
+          <div class="field"><label>Ville / Région</label><input data-ss-field="city" value="${esc(d.city || '')}" /></div>
+          <div class="field"><label>Adresse civique</label><input data-ss-field="address" value="${esc(d.address || '')}" /></div>
+          <div class="field"><label>Code postal</label><input data-ss-field="postalCode" value="${esc(d.postalCode || '')}" placeholder="H2X 2W5" /></div>
+          <div class="field"><label>Téléphone principal</label><input data-ss-field="phone" value="${esc(d.phone || '')}" placeholder="514-555-0190" /></div>
+          <div class="field"><label>Courriel officiel de la direction</label><input data-ss-field="contactEmail" type="email" value="${esc(d.contactEmail || '')}" /></div>
+          <div class="field"><label>Site web officiel (https://...)</label><input data-ss-field="website" type="url" value="${esc(d.website || '')}" /></div>
+          <div class="field"><label>Nom du directeur / directrice</label><input data-ss-field="directorName" value="${esc(d.directorName || '')}" /></div>
+          <div class="field"><label>Langue principale d’enseignement</label>
+            <select data-ss-field="defaultLanguage">
+              ${['Français', 'Français & Anglais intensif', 'Bilingue'].map(x => `<option value="${esc(x)}" ${(d.defaultLanguage || 'Français') === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>Fuseau horaire</label>
+            <select data-ss-field="timezone">
+              ${['America/Toronto', 'America/Montreal', 'America/Moncton', 'America/Vancouver', 'Europe/Paris'].map(x => `<option value="${esc(x)}" ${(d.timezone || 'America/Toronto') === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field" style="grid-column:span 2;"><label>Devise ou signature institutionnelle</label><input data-ss-field="schoolMotto" value="${esc(d.schoolMotto || '')}" /></div>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'structure') {
+    bodyHtml = `
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-head">
+          <div>
+            <h2>Paramètres globaux des niveaux et classes</h2>
+            <div class="list-meta">Définissez combien de niveaux compte l’école, combien de classes créer par niveau et la capacité maximale par classe</div>
+          </div>
+          <button type="button" class="btn" id="ss-add-level-btn">+ Ajouter un niveau</button>
+        </div>
+        <div class="panel-body ss-section-grid">
+          <div class="field">
+            <label>Nombre de niveaux actifs (auto)</label>
+            <input type="number" value="${lvls.length}" readonly />
+          </div>
+          <div class="field">
+            <label>Classes par défaut / niveau</label>
+            <input data-ss-num="classesPerLevelDefault" type="number" min="1" max="20" value="${esc(d.classesPerLevelDefault || 2)}" />
+          </div>
+          <div class="field">
+            <label>Capacité maximale par défaut / classe</label>
+            <input data-ss-num="maxStudentsPerClass" type="number" min="5" max="60" value="${esc(d.maxStudentsPerClass || 32)}" />
+          </div>
+        </div>
+      </div>
+
+      ${lvls.map((lvl, lIdx) => {
+        const classes = Array.isArray(lvl.classes) ? lvl.classes : [];
+        return `
+          <div class="ss-level-card">
+            <div class="ss-level-head">
+              <div class="ss-level-controls">
+                <div class="field" style="flex:1.4;">
+                  <label>Nom du niveau</label>
+                  <input class="ss-table-input" data-lvl-field="name" data-lvl-idx="${lIdx}" value="${esc(lvl.name || '')}" />
+                </div>
+                <div class="field" style="flex:1;">
+                  <label>Cycle</label>
+                  <select class="ss-table-input" data-lvl-field="cycle" data-lvl-idx="${lIdx}">
+                    ${['1er cycle', '2e cycle', 'Primaire 1er cycle', 'Primaire 2e cycle', 'Primaire 3e cycle', 'Pré-DEP / Adaptation'].map(cy => `<option value="${esc(cy)}" ${(lvl.cycle || '') === cy ? 'selected' : ''}>${esc(cy)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="field" style="flex:0.6; min-width:84px;">
+                  <label>Ordre</label>
+                  <input class="ss-table-input" type="number" min="1" max="12" data-lvl-num="levelOrder" data-lvl-idx="${lIdx}" value="${esc(lvl.levelOrder || lIdx + 1)}" />
+                </div>
+                <div class="field" style="flex:0;">
+                  <label>Classes dans ce niveau</label>
+                  <div class="ss-stepper">
+                    <button type="button" class="ss-stepper-btn" data-lvl-dec="${lIdx}" aria-label="Retirer une classe">−</button>
+                    <span class="ss-stepper-val">${classes.length}</span>
+                    <button type="button" class="ss-stepper-btn" data-lvl-inc="${lIdx}" aria-label="Ajouter une classe">+</button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn-ghost btn-danger-text" data-lvl-rm="${lIdx}">Supprimer le niveau</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:96px;">Code</th>
+                    <th style="min-width:220px;">Nom complet du groupe</th>
+                    <th style="width:100px;">Local</th>
+                    <th style="width:96px;">Capacité</th>
+                    <th style="min-width:150px;">Tuteur / Titulaire</th>
+                    <th style="min-width:160px;">Programme</th>
+                    <th class="num" style="width:76px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${classes.map((c, cIdx) => `
+                    <tr>
+                      <td><input class="ss-table-input mono" data-cls-field="code" data-lvl-idx="${lIdx}" data-cls-idx="${cIdx}" value="${esc(c.code || '')}" /></td>
+                      <td><input class="ss-table-input" data-cls-field="label" data-lvl-idx="${lIdx}" data-cls-idx="${cIdx}" value="${esc(c.label || '')}" /></td>
+                      <td><input class="ss-table-input" data-cls-field="homeroom" data-lvl-idx="${lIdx}" data-cls-idx="${cIdx}" value="${esc(c.homeroom || '')}" placeholder="204" /></td>
+                      <td><input class="ss-table-input tabular" type="number" min="5" max="60" data-cls-num="capacity" data-lvl-idx="${lIdx}" data-cls-idx="${cIdx}" value="${esc(c.capacity || 30)}" /></td>
+                      <td><input class="ss-table-input" data-cls-field="tutor" data-lvl-idx="${lIdx}" data-cls-idx="${cIdx}" value="${esc(c.tutor || '')}" placeholder="Nom de l’enseignant" /></td>
+                      <td>
+                        <select class="ss-table-input" data-cls-field="program" data-lvl-idx="${lIdx}" data-cls-idx="${cIdx}">
+                          ${['Régulier', 'Enrichi', 'Sciences naturelles (SN)', 'CST', 'Sport-études', 'Arts-études', 'PEI / International', 'Adaptation scolaire'].map(p => `<option value="${esc(p)}" ${(c.program || 'Régulier') === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="num"><button type="button" class="btn-ghost btn-danger-text" data-cls-rm="${lIdx}:${cIdx}">Retirer</button></td>
+                    </tr>
+                  `).join('') || '<tr><td colspan="7" class="empty">Aucune classe dans ce niveau. Cliquez sur « + » ci-dessus pour en ajouter.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="panel"><div class="empty">Aucun niveau configuré. Cliquez sur « + Ajouter un niveau ».</div></div>'}
+    `;
+  } else if (tab === 'subjects') {
+    bodyHtml = `
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Catalogue détaillé des matières</h2>
+            <div class="list-meta">Configurez le nom, le code MEQ, le département, les unités, les périodes par semaine et le seuil de passage de chaque matière</div>
+          </div>
+          <button type="button" class="btn" id="ss-add-subject-btn">+ Ajouter une matière</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:105px;">Code</th>
+                <th style="min-width:180px;">Nom de la matière</th>
+                <th style="width:110px;">Abrégé</th>
+                <th style="min-width:145px;">Département</th>
+                <th style="width:82px;">Unités</th>
+                <th style="width:84px;">Pér./sem.</th>
+                <th style="width:86px;">Seuil (%)</th>
+                <th style="min-width:140px;">Titulaire défaut</th>
+                <th style="width:54px;">Coul.</th>
+                <th style="width:94px;">Statut</th>
+                <th class="num" style="width:70px;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${subs.map((s, sIdx) => `
+                <tr>
+                  <td><input class="ss-table-input mono" data-sub-field="code" data-sub-idx="${sIdx}" value="${esc(s.code || '')}" /></td>
+                  <td><input class="ss-table-input" data-sub-field="name" data-sub-idx="${sIdx}" value="${esc(s.name || '')}" /></td>
+                  <td><input class="ss-table-input" data-sub-field="shortName" data-sub-idx="${sIdx}" value="${esc(s.shortName || '')}" /></td>
+                  <td>
+                    <select class="ss-table-input" data-sub-field="department" data-sub-idx="${sIdx}">
+                      ${['Mathématiques', 'Langues', 'Sciences et technologie', 'Univers social', 'Arts', 'Éducation physique', 'Éthique / CCQ', 'Informatique', 'Orientation', 'Option / Parascolaire'].map(dep => `<option value="${esc(dep)}" ${(s.department || '') === dep ? 'selected' : ''}>${esc(dep)}</option>`).join('')}
+                    </select>
+                  </td>
+                  <td><input class="ss-table-input tabular" type="number" step="0.5" min="0" max="20" data-sub-num="credits" data-sub-idx="${sIdx}" value="${esc(s.credits ?? 4)}" /></td>
+                  <td><input class="ss-table-input tabular" type="number" min="0" max="20" data-sub-num="weeklyPeriods" data-sub-idx="${sIdx}" value="${esc(s.weeklyPeriods ?? 4)}" /></td>
+                  <td><input class="ss-table-input tabular" type="number" min="50" max="85" placeholder="${esc(d.passingMark || 60)}" data-sub-nullable="passMarkOverride" data-sub-idx="${sIdx}" value="${s.passMarkOverride !== null && s.passMarkOverride !== undefined ? esc(s.passMarkOverride) : ''}" /></td>
+                  <td><input class="ss-table-input" data-sub-field="defaultTeacher" data-sub-idx="${sIdx}" value="${esc(s.defaultTeacher || '')}" placeholder="Enseignant" /></td>
+                  <td><input class="ss-color-input" type="color" data-sub-field="color" data-sub-idx="${sIdx}" value="${esc(/^#[0-9a-fA-F]{6}$/.test(s.color || '') ? s.color : '#1B365D')}" /></td>
+                  <td>
+                    <select class="ss-table-input" data-sub-bool="isMandatory" data-sub-idx="${sIdx}">
+                      <option value="true" ${s.isMandatory !== false ? 'selected' : ''}>Obligatoire</option>
+                      <option value="false" ${s.isMandatory === false ? 'selected' : ''}>Optionnelle</option>
+                    </select>
+                  </td>
+                  <td class="num"><button type="button" class="btn-ghost btn-danger-text" data-sub-rm="${sIdx}">Retirer</button></td>
+                </tr>
+              `).join('') || '<tr><td colspan="11" class="empty">Aucune matière configurée. Cliquez sur « + Ajouter une matière ».</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'calendar') {
+    bodyHtml = `
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Calendrier scolaire et grille horaire</h2>
+            <div class="list-meta">14 paramètres de rythme annuel, durée des périodes, heures de cloche et dates limites MEQ</div>
+          </div>
+        </div>
+        <div class="panel-body ss-section-grid">
+          <div class="field"><label>Année scolaire</label><input data-ss-field="year" value="${esc(d.year || '2026–2027')}" /></div>
+          <div class="field"><label>Étape active</label>
+            <select data-ss-num="currentStep">
+              <option value="1" ${Number(d.currentStep) === 1 ? 'selected' : ''}>Étape 1</option>
+              <option value="2" ${Number(d.currentStep) === 2 ? 'selected' : ''}>Étape 2</option>
+              <option value="3" ${Number(d.currentStep) === 3 ? 'selected' : ''}>Étape 3</option>
+            </select>
+          </div>
+          <div class="field"><label>Jours de classe / année</label><input data-ss-num="schoolDaysPerYear" type="number" min="50" max="250" value="${esc(d.schoolDaysPerYear || 180)}" /></div>
+          <div class="field"><label>Jours de classe / étape</label><input data-ss-num="termSchoolDays" type="number" min="10" max="200" value="${esc(d.termSchoolDays || 60)}" /></div>
+          <div class="field"><label>Longueur du cycle horaire (jours)</label><input data-ss-num="cycleLengthDays" type="number" min="1" max="15" value="${esc(d.cycleLengthDays || 5)}" /></div>
+          <div class="field"><label>Nombre de périodes / jour</label><input data-ss-num="periodsPerDay" type="number" min="1" max="10" value="${esc(d.periodsPerDay || 4)}" /></div>
+          <div class="field"><label>Durée d’une période (minutes)</label><input data-ss-num="periodDurationMinutes" type="number" min="30" max="120" value="${esc(d.periodDurationMinutes || 75)}" /></div>
+          <div class="field"><label>Heure de début des cours</label><input data-ss-field="schoolStartTime" type="time" value="${esc(d.schoolStartTime || '08:30')}" /></div>
+          <div class="field"><label>Heure de fin des cours</label><input data-ss-field="schoolEndTime" type="time" value="${esc(d.schoolEndTime || '15:40')}" /></div>
+          <div class="field"><label>Heure du dîner</label><input data-ss-field="lunchStartTime" type="time" value="${esc(d.lunchStartTime || '12:00')}" /></div>
+          <div class="field"><label>Durée du dîner (minutes)</label><input data-ss-num="lunchDurationMinutes" type="number" min="20" max="120" value="${esc(d.lunchDurationMinutes || 60)}" /></div>
+          <div class="field"><label>Échéance 1re communication</label><input data-ss-field="firstCommDeadline" type="date" value="${esc(d.firstCommDeadline || '2026-10-15')}" /></div>
+          <div class="field"><label>Échéance Bulletin Étape 1</label><input data-ss-field="step1Deadline" type="date" value="${esc(d.step1Deadline || '2026-11-20')}" /></div>
+          <div class="field"><label>Échéance Bulletin Étape 2</label><input data-ss-field="step2Deadline" type="date" value="${esc(d.step2Deadline || '2027-03-15')}" /></div>
+          <div class="field"><label>Échéance Bulletin Étape 3</label><input data-ss-field="step3Deadline" type="date" value="${esc(d.step3Deadline || '2027-07-10')}" /></div>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'evaluation') {
+    bodyHtml = `
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Évaluation et conformité des bulletins MEQ</h2>
+            <div class="list-meta">Seuil de réussite, pondération officielle des étapes, arrondis et affichage sur le bulletin</div>
+          </div>
+        </div>
+        <div class="panel-body" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="ss-section-grid">
+            <div class="field"><label>Note de passage globale (%)</label><input data-ss-num="passingMark" type="number" min="50" max="85" value="${esc(d.passingMark || 60)}" /></div>
+            <div class="field"><label>Pondération Étape 1 (%)</label><input data-ss-num="step1Weight" type="number" min="0" max="100" value="${esc(d.step1Weight ?? 20)}" /></div>
+            <div class="field"><label>Pondération Étape 2 (%)</label><input data-ss-num="step2Weight" type="number" min="0" max="100" value="${esc(d.step2Weight ?? 20)}" /></div>
+            <div class="field"><label>Pondération Étape 3 (%)</label><input data-ss-num="step3Weight" type="number" min="0" max="100" value="${esc(d.step3Weight ?? 60)}" /></div>
+            <div class="field"><label>Mode d’arrondissement</label>
+              <select data-ss-field="roundingMode">
+                ${['Entier', '1 décimale', 'Seuil supérieur'].map(m => `<option value="${esc(m)}" ${(d.roundingMode || 'Entier') === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>Pondération max. d’une évaluation (%)</label><input data-ss-num="maxAssignmentWeight" type="number" min="5" max="100" value="${esc(d.maxAssignmentWeight ?? 40)}" /></div>
+          </div>
+          <div id="ss-weight-sum-box" class="ss-weight-summary ${wSum === 100 ? 'is-ok' : 'is-bad'}">
+            <span><strong>Somme des pondérations des 3 étapes :</strong> <span id="ss-weight-sum-val" class="tabular">${wSum} %</span></span>
+            <span>${wSum === 100 ? 'Conforme (total exact = 100 %)' : 'Attention : le total doit égaler 100 % avant l’enregistrement.'}</span>
+          </div>
+          <div class="ss-switch-list">
+            ${sw('showClassStats', 'Afficher moyenne, min et max du groupe', 'Indique la position relative de l’élève sur le bulletin officiel.')}
+            ${sw('showClassRank', 'Afficher le rang dans le groupe', 'Active l’affichage du classement sur le bulletin imprimable.')}
+            ${sw('requireDirectorValidation', 'Exiger la validation direction avant publication', 'Maintient les bulletins en brouillon jusqu’à l’approbation officielle.')}
+            ${sw('allowParentAcknowledgment', 'Activer l’accusé de réception parent', 'Permet aux familles de confirmer la lecture du bulletin publié.')}
+          </div>
+          <div class="field">
+            <label>Mention légale en pied de page des bulletins imprimés</label>
+            <textarea data-ss-field="reportFooterNote" rows="2">${esc(d.reportFooterNote || '')}</textarea>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    bodyHtml = `
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-head">
+          <div>
+            <h2>Assiduité, conduite et devoirs</h2>
+            <div class="list-meta">Seuils d’alerte, politique de retard et code vestimentaire</div>
+          </div>
+        </div>
+        <div class="panel-body" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="ss-section-grid">
+            <div class="field"><label>Seuil d’alerte absences / étape</label><input data-ss-num="absenceAlertThreshold" type="number" min="1" max="50" value="${esc(d.absenceAlertThreshold ?? 3)}" /></div>
+            <div class="field"><label>Seuil d’alerte retards / étape</label><input data-ss-num="lateAlertThreshold" type="number" min="1" max="50" value="${esc(d.lateAlertThreshold ?? 4)}" /></div>
+            <div class="field"><label>Seuil d’alerte mauvais points</label><input data-ss-num="negativePointsAlertThreshold" type="number" min="1" max="100" value="${esc(d.negativePointsAlertThreshold ?? 6)}" /></div>
+            <div class="field"><label>Pénalité de retard / jour (%)</label><input data-ss-num="latePenaltyPerDay" type="number" min="0" max="50" value="${esc(d.latePenaltyPerDay ?? 10)}" /></div>
+            <div class="field" style="grid-column:span 2;"><label>Mention d’honneur conduite (bons points)</label><input data-ss-field="positivePointsBonusLabel" value="${esc(d.positivePointsBonusLabel || '')}" /></div>
+          </div>
+          <div class="ss-switch-list">
+            ${sw('uniformRequired', 'Port de l’uniforme obligatoire', 'Active le suivi réglementaire du code vestimentaire.')}
+            ${sw('allowLateSubmissions', 'Autoriser les remises de devoirs en retard', 'Permet aux élèves de déposer un fichier après l’échéance.')}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Portail, communications, fichiers et sécurité</h2>
+            <div class="list-meta">Permissions globales, quotas de pièces jointes, sessions et notes internes</div>
+          </div>
+        </div>
+        <div class="panel-body" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="ss-switch-list">
+            ${sw('allowStudentRegistration', 'Autoriser l’inscription de nouveaux élèves', 'Affiche l’onglet Nouvel élève sur l’écran de connexion.')}
+            ${sw('allowStudentMessagingTeachers', 'Messagerie élèves vers enseignants', 'Permet aux élèves d’ouvrir une nouvelle conversation avec l’équipe.')}
+            ${sw('allowPrivateCourseQuestions', 'Questions confidentielles dans les cours', 'Permet aux élèves de poser une question visible uniquement par l’enseignant.')}
+            ${sw('maintenanceMode', 'Mode maintenance (bandeau d’information)', 'Signale une maintenance planifiée aux utilisateurs connectés.')}
+          </div>
+          <div class="ss-section-grid">
+            <div class="field"><label>Taille max. des pièces jointes (Mo)</label><input data-ss-num="maxUploadSizeMb" type="number" min="1" max="5" value="${esc(d.maxUploadSizeMb ?? 5)}" /></div>
+            <div class="field"><label>Expiration de session (heures)</label><input data-ss-num="sessionTimeoutHours" type="number" min="1" max="720" value="${esc(d.sessionTimeoutHours ?? 72)}" /></div>
+            <div class="field"><label>Formats de fichiers autorisés</label><input data-ss-field="allowedFileFormats" value="${esc(d.allowedFileFormats || 'PDF, PNG, JPEG, WebP, DOCX, XLSX, PPTX, TXT, CSV')}" /></div>
+          </div>
+          <div class="field">
+            <label>Notes internes de la direction (privées — invisibles des élèves et enseignants)</label>
+            <textarea data-ss-field="internalNotes" rows="3" placeholder="Rappels de gouvernance, suivis CSS, décisions du conseil d’établissement...">${esc(d.internalNotes || '')}</textarea>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="ss-top-bar">
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" onclick="go('profile')">← Retour à Mon profil & École</button>
+        <div>
+          <div class="list-meta">Configuration complète enregistrée en base de données · 55+ paramètres</div>
+        </div>
+      </div>
+      <span id="ss-dirty-badge" class="ss-dirty-note" ${state.schoolSettingsDirty ? '' : 'hidden'}>Modifications non enregistrées</span>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <div class="kpi-label">Niveaux configurés</div>
+        <div class="kpi-value tabular">${lvls.length}</div>
+        <div class="kpi-foot">${esc(d.educationLevel || 'Secondaire')}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Classes / groupes</div>
+        <div class="kpi-value tabular">${totalClasses}</div>
+        <div class="kpi-foot">Défaut : ${esc(d.classesPerLevelDefault || 2)} par niveau</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Capacité totale</div>
+        <div class="kpi-value tabular">${totalCap}</div>
+        <div class="kpi-foot">Max ${esc(d.maxStudentsPerClass || 32)} élèves / classe</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Matières actives</div>
+        <div class="kpi-value tabular">${subs.length}</div>
+        <div class="kpi-foot">${totalCredits} unités cumulées</div>
+      </div>
+    </div>
+
+    <div class="ss-tabs" role="tablist" aria-label="Sections des paramètres de l’école">
+      ${tabs.map(t => `<button type="button" class="ss-tab ${tab === t.id ? 'active' : ''}" data-ss-tab="${t.id}" role="tab">${esc(t.label)}</button>`).join('')}
+    </div>
+
+    ${bodyHtml}
+
+    <div class="ss-save-bar">
+      <div class="list-meta" id="ss-save-status">
+        ${state.schoolSettingsDirty ? 'Vous avez des modifications en attente d’enregistrement.' : 'Tous les paramètres affichés sont synchronisés avec la base de données.'}
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" id="ss-reset-btn">Annuler les modifications</button>
+        <button type="button" class="btn" id="ss-save-btn">Enregistrer tous les paramètres</button>
+      </div>
+    </div>
   `;
 }
 
@@ -4900,7 +5308,8 @@ function render() {
     notes: viewNotes,
     attendance: viewAttendance,
     announcements: viewAnnouncements,
-    profile: viewProfile
+    profile: viewProfile,
+    'school-settings': viewSchoolSettings
   };
 
   const fn = map[state.view] || map.dashboard;
@@ -5944,21 +6353,311 @@ function bindForms() {
     toast('Contacts d’urgence enregistrés');
   });
 
-  bind('school-settings-form', async f => {
-    const raw = Object.fromEntries(new FormData(f));
-    const payload = {
-      ...raw,
-      currentStep: Number(raw.currentStep || 2),
-      passingMark: Number(raw.passingMark || 60),
-      termSchoolDays: Number(raw.termSchoolDays || 60)
-    };
-    await withLoader('Mise à jour de l’établissement…', 'École HA · Paramètres MEQ', async () => {
-      await api('/api/school/settings', { method: 'PATCH', body: JSON.stringify(payload) });
-      clearFormDraft(formDraftKey(f));
-      await loadData();
+  function markSsDirty() {
+    state.schoolSettingsDirty = true;
+    const badge = document.getElementById('ss-dirty-badge');
+    if (badge) badge.hidden = false;
+    const st = document.getElementById('ss-save-status');
+    if (st) st.textContent = 'Vous avez des modifications en attente d’enregistrement.';
+    const sumEl = document.getElementById('ss-weight-sum-val');
+    const sumBox = document.getElementById('ss-weight-sum-box');
+    if (sumEl && sumBox && state.schoolSettingsDraft) {
+      const dd = state.schoolSettingsDraft;
+      const tot = (Number(dd.step1Weight) || 0) + (Number(dd.step2Weight) || 0) + (Number(dd.step3Weight) || 0);
+      sumEl.textContent = `${tot} %`;
+      sumBox.classList.toggle('is-ok', tot === 100);
+      sumBox.classList.toggle('is-bad', tot !== 100);
+      const msgSpan = sumBox.querySelectorAll('span')[2];
+      if (msgSpan) msgSpan.textContent = tot === 100 ? 'Conforme (total exact = 100 %)' : 'Attention : le total doit égaler 100 % avant l’enregistrement.';
+    }
+  }
+
+  document.querySelectorAll('[data-ss-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.schoolSettingsTab = btn.dataset.ssTab;
+      render();
     });
-    toast('Paramètres de l’école mis à jour');
   });
+
+  document.querySelectorAll('[data-ss-field]').forEach(el => {
+    el.addEventListener('input', () => {
+      const d = getSchoolSettingsDraft();
+      d[el.dataset.ssField] = el.value;
+      markSsDirty();
+    });
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      d[el.dataset.ssField] = el.value;
+      markSsDirty();
+    });
+  });
+
+  document.querySelectorAll('[data-ss-num]').forEach(el => {
+    el.addEventListener('input', () => {
+      const d = getSchoolSettingsDraft();
+      d[el.dataset.ssNum] = el.value === '' ? 0 : Number(el.value);
+      markSsDirty();
+    });
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      d[el.dataset.ssNum] = el.value === '' ? 0 : Number(el.value);
+      markSsDirty();
+    });
+  });
+
+  document.querySelectorAll('[data-ss-bool]').forEach(el => {
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      d[el.dataset.ssBool] = Boolean(el.checked);
+      markSsDirty();
+    });
+  });
+
+  // Niveaux & Classes
+  document.querySelectorAll('[data-lvl-field]').forEach(el => {
+    el.addEventListener('input', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = Number(el.dataset.lvlIdx);
+      if (d.levelsConfig[idx]) d.levelsConfig[idx][el.dataset.lvlField] = el.value;
+      markSsDirty();
+    });
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = Number(el.dataset.lvlIdx);
+      if (d.levelsConfig[idx]) d.levelsConfig[idx][el.dataset.lvlField] = el.value;
+      markSsDirty();
+    });
+  });
+  document.querySelectorAll('[data-lvl-num]').forEach(el => {
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = Number(el.dataset.lvlIdx);
+      if (d.levelsConfig[idx]) d.levelsConfig[idx][el.dataset.lvlNum] = Number(el.value) || 1;
+      markSsDirty();
+    });
+  });
+  document.querySelectorAll('[data-cls-field]').forEach(el => {
+    el.addEventListener('input', () => {
+      const d = getSchoolSettingsDraft();
+      const lIdx = Number(el.dataset.lvlIdx);
+      const cIdx = Number(el.dataset.clsIdx);
+      if (d.levelsConfig[lIdx] && d.levelsConfig[lIdx].classes[cIdx]) {
+        d.levelsConfig[lIdx].classes[cIdx][el.dataset.clsField] = el.value;
+      }
+      markSsDirty();
+    });
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      const lIdx = Number(el.dataset.lvlIdx);
+      const cIdx = Number(el.dataset.clsIdx);
+      if (d.levelsConfig[lIdx] && d.levelsConfig[lIdx].classes[cIdx]) {
+        d.levelsConfig[lIdx].classes[cIdx][el.dataset.clsField] = el.value;
+      }
+      markSsDirty();
+    });
+  });
+  document.querySelectorAll('[data-cls-num]').forEach(el => {
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      const lIdx = Number(el.dataset.lvlIdx);
+      const cIdx = Number(el.dataset.clsIdx);
+      if (d.levelsConfig[lIdx] && d.levelsConfig[lIdx].classes[cIdx]) {
+        d.levelsConfig[lIdx].classes[cIdx][el.dataset.clsNum] = Number(el.value) || 30;
+      }
+      markSsDirty();
+    });
+  });
+
+  const addLvlBtn = document.getElementById('ss-add-level-btn');
+  if (addLvlBtn) {
+    addLvlBtn.addEventListener('click', () => {
+      const d = getSchoolSettingsDraft();
+      const nextOrder = d.levelsConfig.length + 1;
+      const defCount = Math.max(1, Math.min(10, Number(d.classesPerLevelDefault) || 2));
+      const defCap = Math.max(5, Math.min(60, Number(d.maxStudentsPerClass) || 30));
+      const name = `Secondaire ${nextOrder}`;
+      const classes = Array.from({ length: defCount }, (_, i) => {
+        const code = `${nextOrder}${String(i + 1).padStart(2, '0')}`;
+        return { code, label: `${name} — Groupe ${code}`, homeroom: '', capacity: defCap, tutor: '', program: 'Régulier' };
+      });
+      d.levelsConfig.push({ id: `lvl-${Date.now()}`, name, cycle: nextOrder <= 2 ? '1er cycle' : '2e cycle', levelOrder: nextOrder, classCount: classes.length, classes });
+      d.levelsCount = d.levelsConfig.length;
+      state.schoolSettingsDirty = true;
+      render();
+    });
+  }
+
+  document.querySelectorAll('[data-lvl-inc]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = getSchoolSettingsDraft();
+      const lvl = d.levelsConfig[Number(btn.dataset.lvlInc)];
+      if (!lvl) return;
+      if (!Array.isArray(lvl.classes)) lvl.classes = [];
+      const nextNum = lvl.classes.length + 1;
+      const code = `${lvl.levelOrder || 1}${String(nextNum).padStart(2, '0')}`;
+      lvl.classes.push({
+        code,
+        label: `${lvl.name} — Groupe ${code}`,
+        homeroom: '',
+        capacity: Number(d.maxStudentsPerClass) || 30,
+        tutor: '',
+        program: 'Régulier'
+      });
+      lvl.classCount = lvl.classes.length;
+      state.schoolSettingsDirty = true;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-lvl-dec]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = getSchoolSettingsDraft();
+      const lvl = d.levelsConfig[Number(btn.dataset.lvlDec)];
+      if (!lvl || !Array.isArray(lvl.classes) || !lvl.classes.length) return;
+      lvl.classes.pop();
+      lvl.classCount = lvl.classes.length;
+      state.schoolSettingsDirty = true;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-lvl-rm]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = Number(btn.dataset.lvlRm);
+      d.levelsConfig.splice(idx, 1);
+      d.levelsCount = d.levelsConfig.length;
+      state.schoolSettingsDirty = true;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-cls-rm]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [lIdx, cIdx] = btn.dataset.clsRm.split(':').map(Number);
+      const d = getSchoolSettingsDraft();
+      const lvl = d.levelsConfig[lIdx];
+      if (!lvl || !Array.isArray(lvl.classes)) return;
+      lvl.classes.splice(cIdx, 1);
+      lvl.classCount = lvl.classes.length;
+      state.schoolSettingsDirty = true;
+      render();
+    });
+  });
+
+  // Matières
+  document.querySelectorAll('[data-sub-field]').forEach(el => {
+    el.addEventListener('input', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = Number(el.dataset.subIdx);
+      if (d.subjectsConfig[idx]) d.subjectsConfig[idx][el.dataset.subField] = el.value;
+      markSsDirty();
+    });
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = Number(el.dataset.subIdx);
+      if (d.subjectsConfig[idx]) d.subjectsConfig[idx][el.dataset.subField] = el.value;
+      markSsDirty();
+    });
+  });
+  document.querySelectorAll('[data-sub-num]').forEach(el => {
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = Number(el.dataset.subIdx);
+      if (d.subjectsConfig[idx]) d.subjectsConfig[idx][el.dataset.subNum] = Number(el.value) || 0;
+      markSsDirty();
+    });
+  });
+  document.querySelectorAll('[data-sub-nullable]').forEach(el => {
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = Number(el.dataset.subIdx);
+      if (d.subjectsConfig[idx]) {
+        d.subjectsConfig[idx][el.dataset.subNullable] = el.value === '' ? null : Number(el.value);
+      }
+      markSsDirty();
+    });
+  });
+  document.querySelectorAll('[data-sub-bool]').forEach(el => {
+    el.addEventListener('change', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = Number(el.dataset.subIdx);
+      if (d.subjectsConfig[idx]) d.subjectsConfig[idx][el.dataset.subBool] = el.value === 'true';
+      markSsDirty();
+    });
+  });
+
+  const addSubBtn = document.getElementById('ss-add-subject-btn');
+  if (addSubBtn) {
+    addSubBtn.addEventListener('click', () => {
+      const d = getSchoolSettingsDraft();
+      const idx = d.subjectsConfig.length + 1;
+      d.subjectsConfig.push({
+        id: `sub-${Date.now()}`,
+        code: `OPT-${400 + idx}`,
+        name: `Nouvelle matière ${idx}`,
+        shortName: `Matière ${idx}`,
+        department: 'Option / Parascolaire',
+        cycle: '2e cycle',
+        credits: 4,
+        weeklyPeriods: 4,
+        weightPercent: 100,
+        color: '#1B365D',
+        isMandatory: false,
+        passMarkOverride: null,
+        defaultTeacher: ''
+      });
+      state.schoolSettingsDirty = true;
+      render();
+    });
+  }
+
+  document.querySelectorAll('[data-sub-rm]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = getSchoolSettingsDraft();
+      d.subjectsConfig.splice(Number(btn.dataset.subRm), 1);
+      state.schoolSettingsDirty = true;
+      render();
+    });
+  });
+
+  const ssResetBtn = document.getElementById('ss-reset-btn');
+  if (ssResetBtn) {
+    ssResetBtn.addEventListener('click', () => {
+      state.schoolSettingsDraft = null;
+      state.schoolSettingsDirty = false;
+      render();
+      toast('Modifications annulées');
+    });
+  }
+
+  const ssSaveBtn = document.getElementById('ss-save-btn');
+  if (ssSaveBtn) {
+    ssSaveBtn.addEventListener('click', async () => {
+      const d = getSchoolSettingsDraft();
+      const wSum = (Number(d.step1Weight) || 0) + (Number(d.step2Weight) || 0) + (Number(d.step3Weight) || 0);
+      if (wSum !== 100) {
+        toast(`La somme des pondérations des 3 étapes doit égaler 100 % (actuellement ${wSum} %).`, true);
+        state.schoolSettingsTab = 'evaluation';
+        render();
+        return;
+      }
+      try {
+        await withLoader('Enregistrement des paramètres de l’école…', 'École HA · Sauvegarde PostgreSQL', async () => {
+          await api('/api/school/settings', {
+            method: 'PATCH',
+            body: JSON.stringify(d)
+          });
+          state.schoolSettingsDraft = null;
+          state.schoolSettingsDirty = false;
+          await loadData();
+        }, 300);
+        toast('Tous les paramètres de l’école ont été enregistrés');
+      } catch (err) {
+        toast(err.message || 'Erreur lors de la sauvegarde', true);
+      }
+    });
+  }
 
   const avatarInput = document.getElementById('avatar-file-input');
   if (avatarInput) {
@@ -6242,7 +6941,7 @@ window.exportGradesCsv = () => {
 
 window.exportGradebookCsv = () => {
   if (!isStaff()) return;
-  const subject = state.gradebookSubject || SUBJECT_OPTIONS[0];
+  const subject = state.gradebookSubject || schoolSubjectsList()[0];
   const tests = (state.data.tests || []).filter(t => t.subject === subject);
   const students = state.data.students || [];
   const studentData = state.data.studentData || {};
@@ -6853,10 +7552,19 @@ document.getElementById('logout-btn').addEventListener('click', async () => {
     state.qaSubjectFilter = 'all';
     state.qaStatusFilter = 'all';
     state.answeringQuestionId = null;
+    state.schoolSettingsTab = 'identity';
+    state.schoolSettingsDraft = null;
+    state.schoolSettingsDirty = false;
     resetPendingUploads();
     showAuthScreen();
   }, 750);
 });
+
+window.openSchoolSettings = () => {
+  state.schoolSettingsDraft = null;
+  state.schoolSettingsDirty = false;
+  window.go('school-settings');
+};
 
 const openProfileBtn = document.getElementById('open-profile-btn');
 if (openProfileBtn) openProfileBtn.addEventListener('click', () => window.go('profile'));
