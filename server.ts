@@ -1,7 +1,7 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { db } from './src/db/index.ts';
 import {
   announcements,
@@ -20,6 +20,7 @@ import {
   studentGradeItems,
   studentReportMeta,
   studentSubjectRecords,
+  uploadedFiles,
   users,
 } from './src/db/schema.ts';
 import {
@@ -45,7 +46,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 app.disable('x-powered-by');
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(process.cwd(), 'public')));
 
 // --- Utilitaires sécurité & validation ---
@@ -96,6 +97,135 @@ function sanitizeAvatarData(val: unknown): string | null {
   if (s.length > 360_000) return null;
   if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s)) return null;
   return s;
+}
+
+// --- Stockage sécurisé de fichiers réels (PostgreSQL) ---
+
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 Mo
+const ALLOWED_UPLOAD_MIMES: Record<string, { ext: string; inlineAllowed: boolean }> = {
+  'application/pdf': { ext: 'PDF', inlineAllowed: true },
+  'image/png': { ext: 'PNG', inlineAllowed: true },
+  'image/jpeg': { ext: 'JPG', inlineAllowed: true },
+  'image/webp': { ext: 'WEBP', inlineAllowed: true },
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': { ext: 'DOCX', inlineAllowed: false },
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': { ext: 'XLSX', inlineAllowed: false },
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': { ext: 'PPTX', inlineAllowed: false },
+  'text/plain': { ext: 'TXT', inlineAllowed: false },
+  'text/csv': { ext: 'CSV', inlineAllowed: false },
+};
+
+function formatBytesFr(bytes: number): string {
+  const b = Math.max(0, Number(bytes) || 0);
+  if (b < 1024) return `${b} o`;
+  if (b < 1024 * 1024) return `${Math.max(1, Math.round(b / 1024))} Ko`;
+  return `${(b / (1024 * 1024)).toFixed(1).replace('.', ',')} Mo`;
+}
+
+function sanitizeFileName(raw: unknown): string {
+  const base = path.basename(String(raw ?? 'document')).replace(/[\r\n\t\0<>:"/\\|?*]+/g, '_').trim();
+  const sliced = base.slice(0, 140);
+  return sliced || 'document';
+}
+
+function asciiFallbackName(name: string): string {
+  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 100) || 'document';
+}
+
+function verifyMagicBytes(buf: Buffer, mimeType: string): boolean {
+  if (!buf || buf.length === 0) return false;
+  if (mimeType === 'application/pdf') {
+    return buf.length >= 5 && buf.subarray(0, 5).toString('ascii') === '%PDF-';
+  }
+  if (mimeType === 'image/png') {
+    return buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  }
+  if (mimeType === 'image/jpeg') {
+    return buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (mimeType === 'image/webp') {
+    return buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
+  }
+  if (mimeType.startsWith('application/vnd.openxmlformats-officedocument.')) {
+    return buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && (buf[2] === 0x03 || buf[2] === 0x05) && (buf[3] === 0x04 || buf[3] === 0x06);
+  }
+  if (mimeType === 'text/plain' || mimeType === 'text/csv') {
+    // Reject binary null bytes masquerading as text
+    const sample = buf.subarray(0, Math.min(buf.length, 4096));
+    return !sample.includes(0x00);
+  }
+  return false;
+}
+
+type AttachmentMeta = {
+  fileId: number;
+  name: string;
+  size: string;
+  sizeBytes: number;
+  kind: string;
+  mimeType: string;
+};
+
+function fileRowToMeta(f: typeof uploadedFiles.$inferSelect): AttachmentMeta {
+  const info = ALLOWED_UPLOAD_MIMES[f.mimeType] || { ext: 'DOC', inlineAllowed: false };
+  return {
+    fileId: f.id,
+    name: f.originalName,
+    size: formatBytesFr(f.sizeBytes),
+    sizeBytes: f.sizeBytes,
+    kind: info.ext,
+    mimeType: f.mimeType,
+  };
+}
+
+async function bindUploadedFileIds(
+  rawIds: unknown,
+  user: any,
+  scope: string,
+  entityId: number,
+  visibility: string
+): Promise<AttachmentMeta[]> {
+  if (!Array.isArray(rawIds) || !rawIds.length) return [];
+  const ids = [...new Set(rawIds.map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 8);
+  if (!ids.length) return [];
+  const rows = await db.select().from(uploadedFiles).where(inArray(uploadedFiles.id, ids));
+  const out: AttachmentMeta[] = [];
+  for (const row of rows) {
+    // Strict ownership check so a user cannot bind someone else's private file
+    if (row.ownerId !== user.id && user.role !== 'directeur') continue;
+    await db
+      .update(uploadedFiles)
+      .set({ scope, entityId, visibility })
+      .where(eq(uploadedFiles.id, row.id));
+    out.push(fileRowToMeta(row));
+  }
+  return out;
+}
+
+async function deleteFilesForEntity(scope: string, entityId: number) {
+  await db
+    .delete(uploadedFiles)
+    .where(and(eq(uploadedFiles.scope, scope), eq(uploadedFiles.entityId, entityId)));
+}
+
+async function canDownloadUploadedFile(fileRow: typeof uploadedFiles.$inferSelect, user: any): Promise<boolean> {
+  if (!fileRow || !user) return false;
+  if (user.role === 'directeur') return true;
+  if (fileRow.ownerId === user.id) return true;
+  if (fileRow.scope === 'announcement' || fileRow.scope === 'resource') return true;
+  if (fileRow.visibility === 'public' && fileRow.scope !== 'message' && fileRow.scope !== 'submission') return true;
+  if (fileRow.scope === 'message' && fileRow.entityId) {
+    const msgRows = await db.select().from(messages).where(eq(messages.id, fileRow.entityId)).limit(1);
+    return Boolean(msgRows[0] && canAccessMessage(msgRows[0], user));
+  }
+  if (fileRow.scope === 'assignment' && fileRow.entityId) {
+    const rows = await db.select().from(assignments).where(eq(assignments.id, fileRow.entityId)).limit(1);
+    return Boolean(rows[0] && (rows[0].isSchool || rows[0].ownerId === user.id));
+  }
+  if (fileRow.scope === 'submission' && fileRow.entityId) {
+    const rows = await db.select().from(assignments).where(eq(assignments.id, fileRow.entityId)).limit(1);
+    return Boolean(rows[0] && user.role === 'enseignant' && canEditSubject(user, rows[0].subject));
+  }
+  return false;
 }
 
 function cleanNum(val: unknown, min = 0, max = 100, fallback = 0): number {
@@ -364,6 +494,17 @@ function assignmentsVisibleTo(data: any, user: any) {
         latePolicy: a.latePolicy || 'Accepté avec pénalité',
         attachmentName: a.attachmentName || '',
         attachmentUrl: a.attachmentUrl || '',
+        attachmentFileId: a.attachmentFileId || null,
+        attachmentSize: a.attachmentSize || '',
+        attachmentMime: a.attachmentMime || '',
+        mySubmission: (a.submissionsByUser && a.submissionsByUser[user.id]) || null,
+        submissions: isStaff
+          ? Object.entries(a.submissionsByUser || {}).map(([stuId, sub]: [string, any]) => ({
+              studentId: stuId,
+              studentName: resolveDisplayName(data, stuId),
+              ...sub,
+            }))
+          : [],
         details: a.details || '',
         isSchool: Boolean(a.isSchool),
         ownerId: a.ownerId || null,
@@ -1755,7 +1896,31 @@ app.post(
         statusByUser: { [req.user.id]: initStatus },
       })
       .returning();
-    res.status(201).json(inserted[0]);
+
+    const row = inserted[0];
+    if (req.body.attachmentFileId) {
+      const bound = await bindUploadedFileIds(
+        [req.body.attachmentFileId],
+        req.user,
+        'assignment',
+        row.id,
+        isSchool ? 'public' : 'private'
+      );
+      if (bound[0]) {
+        const updated = await db
+          .update(assignments)
+          .set({
+            attachmentFileId: bound[0].fileId,
+            attachmentName: cleanStr(req.body.attachmentName, 140) || bound[0].name,
+            attachmentSize: bound[0].size,
+            attachmentMime: bound[0].mimeType,
+          })
+          .where(eq(assignments.id, row.id))
+          .returning();
+        return res.status(201).json(updated[0]);
+      }
+    }
+    res.status(201).json(row);
   })
 );
 
@@ -1811,6 +1976,31 @@ app.patch(
         }
         patch.attachmentUrl = cleanSafeUrl(rawUrl);
       }
+      if (req.body.attachmentFileId === null || req.body.attachmentFileId === '') {
+        if (item.attachmentFileId) {
+          await db.delete(uploadedFiles).where(eq(uploadedFiles.id, item.attachmentFileId));
+        }
+        patch.attachmentFileId = null;
+        patch.attachmentSize = '';
+        patch.attachmentMime = '';
+      } else if (req.body.attachmentFileId !== undefined) {
+        const bound = await bindUploadedFileIds(
+          [req.body.attachmentFileId],
+          req.user,
+          'assignment',
+          id,
+          (patch.isSchool !== undefined ? patch.isSchool : item.isSchool) ? 'public' : 'private'
+        );
+        if (bound[0]) {
+          if (item.attachmentFileId && item.attachmentFileId !== bound[0].fileId) {
+            await db.delete(uploadedFiles).where(eq(uploadedFiles.id, item.attachmentFileId));
+          }
+          patch.attachmentFileId = bound[0].fileId;
+          patch.attachmentName = bound[0].name;
+          patch.attachmentSize = bound[0].size;
+          patch.attachmentMime = bound[0].mimeType;
+        }
+      }
       if (req.body.details !== undefined) patch.details = cleanStr(req.body.details, 2000);
       if (req.body.isSchool !== undefined && (req.user.role === 'directeur' || req.user.role === 'enseignant')) {
         patch.isSchool = req.body.isSchool !== false && req.body.isSchool !== 'false' && req.body.isSchool !== 'personal';
@@ -1818,6 +2008,66 @@ app.patch(
     }
     const updated = await db.update(assignments).set(patch).where(eq(assignments.id, id)).returning();
     res.json(updated[0]);
+  })
+);
+
+app.post(
+  '/api/assignments/:id/submission',
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const id = Number(req.params.id);
+    const rows = await db.select().from(assignments).where(eq(assignments.id, id)).limit(1);
+    const item = rows[0];
+    if (!item) return res.status(404).json({ error: 'Devoir introuvable.' });
+    if (!item.isSchool && item.ownerId && item.ownerId !== req.user.id && req.user.role !== 'directeur') {
+      return res.status(403).json({ error: 'Accès refusé.' });
+    }
+    const fileId = Number(req.body.fileId);
+    if (!Number.isInteger(fileId) || fileId <= 0) {
+      return res.status(400).json({ error: 'Fichier manquant.' });
+    }
+    const bound = await bindUploadedFileIds([fileId], req.user, 'submission', id, 'private');
+    if (!bound[0]) {
+      return res.status(400).json({ error: 'Fichier introuvable ou non autorisé.' });
+    }
+    const curSubs = { ...(item.submissionsByUser || {}) };
+    const prev = curSubs[req.user.id];
+    if (prev && prev.fileId && prev.fileId !== bound[0].fileId) {
+      await db.delete(uploadedFiles).where(eq(uploadedFiles.id, prev.fileId));
+    }
+    curSubs[req.user.id] = {
+      fileId: bound[0].fileId,
+      fileName: bound[0].name,
+      size: bound[0].size,
+      mimeType: bound[0].mimeType,
+      submittedAt: nowStamp(),
+    };
+    const nextStatus = { ...(item.statusByUser || {}), [req.user.id]: 'submitted' };
+    const updated = await db
+      .update(assignments)
+      .set({ submissionsByUser: curSubs, statusByUser: nextStatus })
+      .where(eq(assignments.id, id))
+      .returning();
+    res.json({ submission: curSubs[req.user.id], assignment: updated[0] });
+  })
+);
+
+app.delete(
+  '/api/assignments/:id/submission',
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const id = Number(req.params.id);
+    const rows = await db.select().from(assignments).where(eq(assignments.id, id)).limit(1);
+    const item = rows[0];
+    if (!item) return res.status(404).json({ error: 'Devoir introuvable.' });
+    const curSubs = { ...(item.submissionsByUser || {}) };
+    const existing = curSubs[req.user.id];
+    if (existing && existing.fileId) {
+      await db.delete(uploadedFiles).where(eq(uploadedFiles.id, existing.fileId));
+    }
+    delete curSubs[req.user.id];
+    await db.update(assignments).set({ submissionsByUser: curSubs }).where(eq(assignments.id, id));
+    res.json({ ok: true });
   })
 );
 
@@ -1836,6 +2086,8 @@ app.delete(
     if (!item.isSchool && item.ownerId && item.ownerId !== req.user.id && req.user.role !== 'directeur') {
       return res.status(403).json({ error: 'Permission insuffisante.' });
     }
+    await deleteFilesForEntity('assignment', id);
+    await deleteFilesForEntity('submission', id);
     await db.delete(assignments).where(eq(assignments.id, id));
     res.json({ ok: true });
   })
@@ -1882,6 +2134,129 @@ app.delete(
   })
 );
 
+// --- Fichiers réels (upload / téléchargement / aperçu sécurisé) ---
+
+app.post(
+  '/api/files',
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const originalName = sanitizeFileName(req.body.fileName || req.body.name);
+    let mimeType = cleanStr(req.body.mimeType, 120).toLowerCase();
+    let rawBase64 = String(req.body.contentBase64 || req.body.dataUrl || '').trim();
+    if (!rawBase64) return res.status(400).json({ error: 'Contenu du fichier manquant.' });
+
+    const dataUriMatch = rawBase64.match(/^data:([^;]+);base64,(.+)$/s);
+    if (dataUriMatch) {
+      if (!mimeType) mimeType = dataUriMatch[1].toLowerCase().trim();
+      rawBase64 = dataUriMatch[2].replace(/\s+/g, '');
+    } else {
+      rawBase64 = rawBase64.replace(/\s+/g, '');
+    }
+
+    if (!ALLOWED_UPLOAD_MIMES[mimeType]) {
+      return res.status(400).json({
+        error: 'Type de fichier non autorisé. Formats acceptés : PDF, PNG, JPEG, WebP, DOCX, XLSX, PPTX, TXT ou CSV.',
+      });
+    }
+    if (!/^[A-Za-z0-9+/=]+$/.test(rawBase64)) {
+      return res.status(400).json({ error: 'Encodage du fichier invalide.' });
+    }
+
+    const buf = Buffer.from(rawBase64, 'base64');
+    if (buf.length === 0) return res.status(400).json({ error: 'Le fichier est vide.' });
+    if (buf.length > MAX_UPLOAD_BYTES) {
+      return res.status(413).json({ error: 'Le fichier dépasse la taille maximale autorisée (5 Mo).' });
+    }
+    if (!verifyMagicBytes(buf, mimeType)) {
+      return res.status(400).json({
+        error: 'Le contenu réel du fichier ne correspond pas à son format déclaré. Téléversement refusé.',
+      });
+    }
+
+    const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
+    const inserted = await db
+      .insert(uploadedFiles)
+      .values({
+        originalName,
+        mimeType,
+        sizeBytes: buf.length,
+        sha256,
+        contentBase64: buf.toString('base64'),
+        scope: 'general',
+        entityId: null,
+        visibility: 'private',
+        ownerId: req.user.id,
+        ownerName: req.user.name,
+      })
+      .returning();
+
+    res.status(201).json(fileRowToMeta(inserted[0]));
+  })
+);
+
+app.get(
+  '/api/files/:id/meta',
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Identifiant invalide.' });
+    const rows = await db.select().from(uploadedFiles).where(eq(uploadedFiles.id, id)).limit(1);
+    const fileRow = rows[0];
+    if (!fileRow) return res.status(404).json({ error: 'Fichier introuvable.' });
+    if (!(await canDownloadUploadedFile(fileRow, req.user))) {
+      return res.status(403).json({ error: 'Vous n’avez pas accès à ce fichier.' });
+    }
+    res.json({ ...fileRowToMeta(fileRow), ownerName: fileRow.ownerName, sha256: fileRow.sha256 });
+  })
+);
+
+app.get(
+  '/api/files/:id/download',
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'Identifiant invalide.' });
+    const rows = await db.select().from(uploadedFiles).where(eq(uploadedFiles.id, id)).limit(1);
+    const fileRow = rows[0];
+    if (!fileRow) return res.status(404).json({ error: 'Fichier introuvable.' });
+    if (!(await canDownloadUploadedFile(fileRow, req.user))) {
+      return res.status(403).json({ error: 'Vous n’avez pas accès à ce fichier.' });
+    }
+
+    const buf = Buffer.from(fileRow.contentBase64, 'base64');
+    const info = ALLOWED_UPLOAD_MIMES[fileRow.mimeType] || { ext: 'DOC', inlineAllowed: false };
+    const wantInline = req.query.inline === '1' && info.inlineAllowed;
+    const safeAscii = asciiFallbackName(fileRow.originalName);
+    const encodedUtf8 = encodeURIComponent(fileRow.originalName);
+
+    res.setHeader('Content-Type', fileRow.mimeType);
+    res.setHeader('Content-Length', String(buf.length));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=0, no-store');
+    res.setHeader(
+      'Content-Disposition',
+      `${wantInline ? 'inline' : 'attachment'}; filename="${safeAscii}"; filename*=UTF-8''${encodedUtf8}`
+    );
+    res.status(200).end(buf);
+  })
+);
+
+app.delete(
+  '/api/files/:id',
+  requireAuth,
+  asyncRoute(async (req, res) => {
+    const id = Number(req.params.id);
+    const rows = await db.select().from(uploadedFiles).where(eq(uploadedFiles.id, id)).limit(1);
+    const fileRow = rows[0];
+    if (!fileRow) return res.status(404).json({ error: 'Fichier introuvable.' });
+    if (fileRow.ownerId !== req.user.id && req.user.role !== 'directeur') {
+      return res.status(403).json({ error: 'Permission refusée.' });
+    }
+    await db.delete(uploadedFiles).where(eq(uploadedFiles.id, id));
+    res.json({ ok: true });
+  })
+);
+
 // --- Ressources ---
 
 app.post(
@@ -1906,7 +2281,26 @@ app.post(
         updatedAt: todayDate(),
       })
       .returning();
-    res.status(201).json(inserted[0]);
+
+    const row = inserted[0];
+    if (req.body.fileId) {
+      const bound = await bindUploadedFileIds([req.body.fileId], req.user, 'resource', row.id, 'public');
+      if (bound[0]) {
+        const updated = await db
+          .update(resources)
+          .set({
+            fileId: bound[0].fileId,
+            fileName: bound[0].name,
+            fileMime: bound[0].mimeType,
+            size: bound[0].size,
+            type: req.body.type ? cleanStr(req.body.type, 40) : bound[0].kind,
+          })
+          .where(eq(resources.id, row.id))
+          .returning();
+        return res.status(201).json(updated[0]);
+      }
+    }
+    res.status(201).json(row);
   })
 );
 
@@ -1929,6 +2323,23 @@ app.patch(
     if (req.body.url !== undefined) patch.url = cleanSafeUrl(req.body.url, 400);
     if (req.body.size !== undefined) patch.size = cleanStr(req.body.size, 30);
     if (req.body.description !== undefined) patch.description = cleanStr(req.body.description, 400);
+    if (req.body.fileId === null || req.body.fileId === '') {
+      if (existing.fileId) await db.delete(uploadedFiles).where(eq(uploadedFiles.id, existing.fileId));
+      patch.fileId = null;
+      patch.fileName = '';
+      patch.fileMime = '';
+    } else if (req.body.fileId !== undefined) {
+      const bound = await bindUploadedFileIds([req.body.fileId], req.user, 'resource', id, 'public');
+      if (bound[0]) {
+        if (existing.fileId && existing.fileId !== bound[0].fileId) {
+          await db.delete(uploadedFiles).where(eq(uploadedFiles.id, existing.fileId));
+        }
+        patch.fileId = bound[0].fileId;
+        patch.fileName = bound[0].name;
+        patch.fileMime = bound[0].mimeType;
+        patch.size = bound[0].size;
+      }
+    }
     const updated = await db.update(resources).set(patch).where(eq(resources.id, id)).returning();
     res.json(updated[0]);
   })
@@ -1945,6 +2356,7 @@ app.delete(
     if (req.user.role === 'enseignant' && rows[0].subject !== req.user.subject) {
       return res.status(403).json({ error: 'Permission refusée pour cette matière.' });
     }
+    await deleteFilesForEntity('resource', id);
     await db.delete(resources).where(eq(resources.id, id));
     res.json({ ok: true });
   })
@@ -2002,7 +2414,26 @@ app.post(
         attachments,
       })
       .returning();
-    res.status(201).json(inserted[0]);
+
+    const msgRow = inserted[0];
+    if (Array.isArray(req.body.fileIds) && req.body.fileIds.length) {
+      const bound = await bindUploadedFileIds(
+        req.body.fileIds,
+        req.user,
+        'message',
+        msgRow.id,
+        toId === 'ALL' ? 'public' : 'participants'
+      );
+      if (bound.length) {
+        const updated = await db
+          .update(messages)
+          .set({ attachments: bound })
+          .where(eq(messages.id, msgRow.id))
+          .returning();
+        return res.status(201).json(updated[0]);
+      }
+    }
+    res.status(201).json(msgRow);
   })
 );
 
@@ -2012,11 +2443,30 @@ app.post(
   asyncRoute(async (req, res) => {
     const id = Number(req.params.id);
     const body = cleanStr(req.body.body, 3000);
-    if (!body) return res.status(400).json({ error: 'Réponse vide.' });
+    const hasFiles = Array.isArray(req.body.fileIds) && req.body.fileIds.length > 0;
+    if (!body && !hasFiles) return res.status(400).json({ error: 'Réponse vide.' });
     const rows = await db.select().from(messages).where(eq(messages.id, id)).limit(1);
     const msg = rows[0];
     if (!msg || !canAccessMessage(msg, req.user)) return res.status(404).json({ error: 'Message introuvable.' });
-    const replies = [...(msg.replies || []), { id: Date.now(), fromId: req.user.id, from: req.user.name, fromRole: roleLabelFor(req.user), date: nowStamp(), body }];
+    const bound = hasFiles
+      ? await bindUploadedFileIds(
+          req.body.fileIds,
+          req.user,
+          'message',
+          id,
+          msg.toId === 'ALL' ? 'public' : 'participants'
+        )
+      : [];
+    const replyEntry: any = {
+      id: Date.now(),
+      fromId: req.user.id,
+      from: req.user.name,
+      fromRole: roleLabelFor(req.user),
+      date: nowStamp(),
+      body: body || (bound.length ? 'Pièce(s) jointe(s) ajoutée(s).' : ''),
+      attachments: bound,
+    };
+    const replies = [...(msg.replies || []), replyEntry];
     const updated = await db
       .update(messages)
       .set({ replies, readBy: [req.user.id] })
@@ -2162,9 +2612,23 @@ app.post(
         priority: cleanStr(req.body.priority, 20) || 'Normale',
         author: req.user.name,
         date: todayDate(),
+        attachments: [],
       })
       .returning();
-    res.status(201).json(inserted[0]);
+
+    const row = inserted[0];
+    if (Array.isArray(req.body.fileIds) && req.body.fileIds.length) {
+      const bound = await bindUploadedFileIds(req.body.fileIds, req.user, 'announcement', row.id, 'public');
+      if (bound.length) {
+        const updated = await db
+          .update(announcements)
+          .set({ attachments: bound })
+          .where(eq(announcements.id, row.id))
+          .returning();
+        return res.status(201).json(updated[0]);
+      }
+    }
+    res.status(201).json(row);
   })
 );
 
@@ -2181,6 +2645,25 @@ app.patch(
     if (req.body.body !== undefined) patch.body = cleanStr(req.body.body, 3000) || rows[0].body;
     if (req.body.category !== undefined) patch.category = cleanStr(req.body.category, 40) || rows[0].category;
     if (req.body.priority !== undefined) patch.priority = cleanStr(req.body.priority, 20) || rows[0].priority;
+    if (Array.isArray(req.body.keepFileIds) || Array.isArray(req.body.fileIds)) {
+      const keepIds = new Set(Array.isArray(req.body.keepFileIds) ? req.body.keepFileIds.map(Number) : (rows[0].attachments || []).map((a: any) => Number(a.fileId)));
+      const existingAtts = Array.isArray(rows[0].attachments) ? rows[0].attachments : [];
+      const kept = existingAtts.filter((a: any) => keepIds.has(Number(a.fileId)));
+      const removed = existingAtts.filter((a: any) => a.fileId && !keepIds.has(Number(a.fileId)));
+      for (const rem of removed) {
+        if (rem.fileId) await db.delete(uploadedFiles).where(eq(uploadedFiles.id, Number(rem.fileId)));
+      }
+      const added = Array.isArray(req.body.fileIds) && req.body.fileIds.length
+        ? await bindUploadedFileIds(req.body.fileIds, req.user, 'announcement', id, 'public')
+        : [];
+      const seen = new Set<number>();
+      patch.attachments = [...kept, ...added].filter((a: any) => {
+        const fid = Number(a.fileId);
+        if (!fid || seen.has(fid)) return false;
+        seen.add(fid);
+        return true;
+      });
+    }
     const updated = await db.update(announcements).set(patch).where(eq(announcements.id, id)).returning();
     res.json(updated[0]);
   })
@@ -2192,6 +2675,7 @@ app.delete(
   requireRole('directeur'),
   asyncRoute(async (req, res) => {
     const id = Number(req.params.id);
+    await deleteFilesForEntity('announcement', id);
     await db.delete(announcements).where(eq(announcements.id, id));
     res.json({ ok: true });
   })

@@ -234,6 +234,10 @@ export const assignments = pgTable('assignments', {
   latePolicy: text('late_policy').default('Accepté avec pénalité'),
   attachmentName: text('attachment_name').default(''),
   attachmentUrl: text('attachment_url').default(''),
+  attachmentFileId: integer('attachment_file_id'),
+  attachmentSize: text('attachment_size').default(''),
+  attachmentMime: text('attachment_mime').default(''),
+  submissionsByUser: jsonb('submissions_by_user').$type<Record<string, { fileId: number; fileName: string; size: string; mimeType: string; submittedAt: string }>>().notNull().default({}),
   details: text('details').default(''),
   isSchool: boolean('is_school').notNull().default(true),
   ownerId: text('owner_id'),
@@ -261,7 +265,7 @@ export const messages = pgTable('messages', {
   archivedBy: jsonb('archived_by').$type<string[]>().notNull().default([]),
   replies: jsonb('replies').$type<Array<{ id: number; fromId: string; from: string; fromRole?: string; date: string; body: string }>>().notNull().default([]),
   status: text('status').notNull().default('open'),
-  attachments: jsonb('attachments').$type<Array<{ name: string; size?: string; kind?: string }>>().notNull().default([]),
+  attachments: jsonb('attachments').$type<Array<{ fileId?: number; name: string; size?: string; sizeBytes?: number; kind?: string; mimeType?: string }>>().notNull().default([]),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -276,6 +280,9 @@ export const resources = pgTable('resources', {
   teacher: text('teacher').notNull(),
   size: text('size').default('Document'),
   description: text('description').default(''),
+  fileId: integer('file_id'),
+  fileName: text('file_name').default(''),
+  fileMime: text('file_mime').default(''),
 });
 
 export const scheduleSlots = pgTable('schedule_slots', {
@@ -317,4 +324,20 @@ export const announcements = pgTable('announcements', {
   title: text('title').notNull(),
   body: text('body').notNull(),
   priority: text('priority').default('Normale'),
+  attachments: jsonb('attachments').$type<Array<{ fileId?: number; name: string; size?: string; sizeBytes?: number; kind?: string; mimeType?: string }>>().notNull().default([]),
+});
+
+export const uploadedFiles = pgTable('uploaded_files', {
+  id: serial('id').primaryKey(),
+  originalName: text('original_name').notNull(),
+  mimeType: text('mime_type').notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  sha256: text('sha256').notNull(),
+  contentBase64: text('content_base64').notNull(),
+  scope: text('scope').notNull().default('general'), // 'announcement' | 'message' | 'resource' | 'assignment' | 'submission'
+  entityId: integer('entity_id'),
+  visibility: text('visibility').notNull().default('public'), // 'public' | 'participants' | 'staff' | 'private'
+  ownerId: text('owner_id').notNull(),
+  ownerName: text('owner_name').notNull(),
+  createdAt: timestamp('created_at').defaultNow(),
 });

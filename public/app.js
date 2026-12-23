@@ -43,7 +43,17 @@ const state = {
   qaSubjectFilter: 'all',
   qaStatusFilter: 'all',
   answeringQuestionId: null,
-  isLoadingOverlay: false
+  isLoadingOverlay: false,
+  annPendingFiles: [],
+  annEditKeepIds: null,
+  annEditPendingFiles: [],
+  msgPendingFiles: [],
+  replyPendingFiles: [],
+  resPendingFile: null,
+  resEditPendingFile: undefined,
+  assignPendingFile: undefined,
+  previewBlobUrl: null,
+  previewFileMeta: null
 };
 
 const SUBJECT_OPTIONS = [
@@ -184,6 +194,212 @@ function safeHref(url = '') {
   const s = String(url || '').trim();
   if (/^https?:\/\//i.test(s)) return s;
   return '';
+}
+
+const MAX_CLIENT_UPLOAD_BYTES = 5 * 1024 * 1024;
+const ACCEPTED_FILE_EXTS = '.pdf,.png,.jpg,.jpeg,.webp,.docx,.xlsx,.pptx,.txt,.csv';
+const PREVIEWABLE_MIMES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
+
+function isPreviewableMime(mime = '', name = '') {
+  const m = String(mime || '').toLowerCase();
+  if (PREVIEWABLE_MIMES.has(m)) return true;
+  const low = String(name || '').toLowerCase();
+  return low.endsWith('.pdf') || low.endsWith('.png') || low.endsWith('.jpg') || low.endsWith('.jpeg') || low.endsWith('.webp');
+}
+
+function guessMimeFromFile(file) {
+  if (file.type && file.type.trim()) return file.type.toLowerCase();
+  const n = String(file.name || '').toLowerCase();
+  if (n.endsWith('.pdf')) return 'application/pdf';
+  if (n.endsWith('.png')) return 'image/png';
+  if (n.endsWith('.jpg') || n.endsWith('.jpeg')) return 'image/jpeg';
+  if (n.endsWith('.webp')) return 'image/webp';
+  if (n.endsWith('.docx')) return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  if (n.endsWith('.xlsx')) return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  if (n.endsWith('.pptx')) return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+  if (n.endsWith('.csv')) return 'text/csv';
+  if (n.endsWith('.txt')) return 'text/plain';
+  return '';
+}
+
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = String(reader.result || '');
+      const idx = res.indexOf(',');
+      resolve(idx >= 0 ? res.slice(idx + 1) : res);
+    };
+    reader.onerror = () => reject(new Error('Impossible de lire le fichier sélectionné.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadRealFile(file) {
+  if (!file) throw new Error('Aucun fichier sélectionné.');
+  if (file.size === 0) throw new Error(`Le fichier « ${file.name} » est vide.`);
+  if (file.size > MAX_CLIENT_UPLOAD_BYTES) {
+    throw new Error(`Le fichier « ${file.name} » dépasse la limite maximale de 5 Mo.`);
+  }
+  const mimeType = guessMimeFromFile(file);
+  if (!mimeType) {
+    throw new Error(`Format non pris en charge pour « ${file.name} ». Utilisez PDF, image, Office, TXT ou CSV.`);
+  }
+  const contentBase64 = await readFileAsBase64(file);
+  return api('/api/files', {
+    method: 'POST',
+    body: JSON.stringify({
+      fileName: file.name,
+      mimeType,
+      contentBase64
+    })
+  });
+}
+
+async function fetchAuthenticatedFileBlob(fileId, inline = false) {
+  const qs = inline ? '?inline=1' : '';
+  const headers = {};
+  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+  const res = await fetch(`/api/files/${Number(fileId)}/download${qs}`, {
+    method: 'GET',
+    headers,
+    cache: 'no-store',
+    credentials: 'same-origin'
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error(errBody.error || 'Impossible de récupérer le fichier.');
+  }
+  const blob = await res.blob();
+  const mime = res.headers.get('Content-Type') || blob.type || 'application/octet-stream';
+  return { blob, mime };
+}
+
+async function downloadRealFile(fileId, fileName = 'document') {
+  try {
+    const { blob } = await fetchAuthenticatedFileBlob(fileId, false);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName || 'document';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  } catch (err) {
+    toast(err.message || 'Échec du téléchargement.', true);
+  }
+}
+
+function closeFilePreviewModal() {
+  const modal = document.getElementById('file-preview-modal');
+  const body = document.getElementById('file-preview-body');
+  if (state.previewBlobUrl) {
+    URL.revokeObjectURL(state.previewBlobUrl);
+    state.previewBlobUrl = null;
+  }
+  state.previewFileMeta = null;
+  if (body) body.innerHTML = '';
+  if (modal) modal.hidden = true;
+}
+
+async function previewRealFile(fileId, fileName = 'document', mimeType = '', size = '') {
+  if (!isPreviewableMime(mimeType, fileName)) {
+    return downloadRealFile(fileId, fileName);
+  }
+  const modal = document.getElementById('file-preview-modal');
+  const body = document.getElementById('file-preview-body');
+  const titleEl = document.getElementById('file-preview-title');
+  const metaEl = document.getElementById('file-preview-meta');
+  if (!modal || !body) return downloadRealFile(fileId, fileName);
+
+  if (state.previewBlobUrl) {
+    URL.revokeObjectURL(state.previewBlobUrl);
+    state.previewBlobUrl = null;
+  }
+  state.previewFileMeta = { fileId: Number(fileId), fileName, mimeType, size };
+  if (titleEl) titleEl.textContent = fileName || 'Document';
+  if (metaEl) metaEl.textContent = [mimeType.split('/')[1]?.toUpperCase() || '', size || ''].filter(Boolean).join(' · ');
+  body.innerHTML = '<div class="empty">Chargement de l’aperçu sécurisé…</div>';
+  modal.hidden = false;
+
+  try {
+    const { blob, mime } = await fetchAuthenticatedFileBlob(fileId, true);
+    const blobUrl = URL.createObjectURL(blob);
+    state.previewBlobUrl = blobUrl;
+    if (String(mime).startsWith('image/')) {
+      body.innerHTML = `<img class="file-preview-img" src="${blobUrl}" alt="${esc(fileName)}" />`;
+    } else {
+      body.innerHTML = `<iframe class="file-preview-iframe" src="${blobUrl}" title="${esc(fileName)}"></iframe>`;
+    }
+  } catch (err) {
+    closeFilePreviewModal();
+    toast(err.message || 'Impossible d’ouvrir l’aperçu.', true);
+  }
+}
+
+function renderAttachmentChipsHtml(attachments, opts = {}) {
+  const list = Array.isArray(attachments) ? attachments : [];
+  if (!list.length) return '';
+  const pendingKey = opts.pendingKey || '';
+  const keepBucket = Boolean(opts.keepBucket);
+  return `
+    <div class="file-chip-list">
+      ${list.map((a, idx) => {
+        const fid = Number(a.fileId || 0);
+        const name = a.name || a.fileName || 'Document';
+        const mime = a.mimeType || '';
+        const size = a.size || '';
+        const kind = a.kind || (name.includes('.') ? name.split('.').pop().toUpperCase().slice(0, 6) : 'DOC');
+        const canPreview = fid > 0 && isPreviewableMime(mime, name);
+        return `
+          <span class="file-chip ${pendingKey ? 'is-pending' : ''}">
+            <span class="file-chip-kind">${esc(kind)}</span>
+            <span class="file-chip-name" title="${esc(name)}">${esc(name)}</span>
+            ${size ? `<span class="file-chip-size">${esc(size)}</span>` : ''}
+            ${fid > 0 && canPreview ? `<button type="button" class="file-chip-btn" data-file-preview="${fid}" data-file-name="${esc(name)}" data-file-mime="${esc(mime)}" data-file-size="${esc(size)}">Aperçu</button>` : ''}
+            ${fid > 0 ? `<button type="button" class="file-chip-btn" data-file-dl="${fid}" data-file-name="${esc(name)}">Télécharger</button>` : ''}
+            ${pendingKey ? `<button type="button" class="file-chip-rm" data-rm-pending="${esc(pendingKey)}" data-rm-idx="${idx}" aria-label="Retirer">×</button>` : ''}
+            ${keepBucket ? `<button type="button" class="file-chip-rm" data-rm-ann-keep="${fid}" aria-label="Retirer ce fichier">×</button>` : ''}
+          </span>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function resetPendingUploads() {
+  state.annPendingFiles = [];
+  state.annEditKeepIds = null;
+  state.annEditPendingFiles = [];
+  state.msgPendingFiles = [];
+  state.replyPendingFiles = [];
+  state.resPendingFile = null;
+  state.resEditPendingFile = undefined;
+  state.assignPendingFile = undefined;
+  closeFilePreviewModal();
+}
+
+async function handleBatchFileUpload(fileList, onEach) {
+  const files = [...(fileList || [])];
+  if (!files.length) return;
+  let uploadedCount = 0;
+  await withLoader(
+    files.length > 1 ? `Téléversement de ${files.length} fichiers…` : 'Téléversement du fichier…',
+    'École HA · Stockage sécurisé',
+    async () => {
+      for (const f of files) {
+        const meta = await uploadRealFile(f);
+        onEach(meta);
+        uploadedCount++;
+      }
+    },
+    180
+  );
+  if (uploadedCount > 0) {
+    toast(uploadedCount > 1 ? `${uploadedCount} fichiers joints prêts à l’envoi` : 'Fichier joint prêt à l’envoi');
+    render();
+  }
 }
 
 function gbDraftKey(testId, studentId) {
@@ -588,11 +804,22 @@ async function loadBootstrapStatus() {
   }
 }
 
+function showLandingScreen() {
+  const landing = document.getElementById('landing-screen');
+  if (landing) landing.hidden = false;
+  document.getElementById('app-shell').hidden = true;
+  document.getElementById('auth-screen').hidden = true;
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
 function showAuthScreen(message = '') {
+  const landing = document.getElementById('landing-screen');
+  if (landing) landing.hidden = true;
   document.getElementById('app-shell').hidden = true;
   document.getElementById('auth-screen').hidden = false;
   setAuthMode('login');
   if (message) setAuthAlert(message);
+  window.scrollTo({ top: 0, behavior: 'auto' });
   loadBootstrapStatus();
 }
 
@@ -689,8 +916,11 @@ async function completeSignIn(token, user = null) {
   state.qaSubjectFilter = 'all';
   state.qaStatusFilter = 'all';
   state.answeringQuestionId = null;
+  resetPendingUploads();
   state.search = '';
   document.getElementById('global-search').value = '';
+  const landing = document.getElementById('landing-screen');
+  if (landing) landing.hidden = true;
   document.getElementById('auth-screen').hidden = true;
 
   const firstName = user && user.name ? user.name.split(' ')[0] : '';
@@ -2844,15 +3074,16 @@ function viewMessages() {
           <label>Référence liée (optionnel)</label>
           <input name="referenceLabel" placeholder="Ex. Devoir : Analyse littéraire — ch. 4 ou Bulletin Étape 2" />
         </div>
-        <div class="composer-attach-row">
-          <div class="field">
-            <label>Pièce jointe (référence / nom de fichier, optionnel)</label>
-            <input name="attachmentName" placeholder="Ex. plan_dissertation.pdf" />
+        <div class="field">
+          <label>Pièces jointes réelles (PDF, images, Office, TXT, CSV — max 5 Mo chacune)</label>
+          <div class="file-picker-bar">
+            <label class="file-picker-label" for="msg-file-input">
+              <span>+ Joindre des fichiers</span>
+            </label>
+            <input id="msg-file-input" class="file-picker-input" type="file" multiple accept="${ACCEPTED_FILE_EXTS}" />
+            <span class="file-picker-hint">Les destinataires pourront prévisualiser et télécharger les vrais fichiers.</span>
           </div>
-          <div class="field">
-            <label>Taille (optionnel)</label>
-            <input name="attachmentSize" placeholder="Ex. 320 Ko" />
-          </div>
+          ${renderAttachmentChipsHtml(state.msgPendingFiles, { pendingKey: 'msgPendingFiles' })}
         </div>
         <div class="field">
           <label>Message</label>
@@ -2890,17 +3121,7 @@ function viewMessages() {
             <span>${selected.readCount || 1} lecture(s)</span>
           </div>
           ${selected.reference ? `<div class="msg-ref-box"><strong>Contexte lié :</strong> ${esc(selected.reference.label)}</div>` : ''}
-          ${(selected.attachments || []).length ? `
-            <div class="msg-attachments">
-              ${selected.attachments.map(a => `
-                <span class="msg-attachment-chip">
-                  <span>${esc(a.kind || 'DOC')}</span>
-                  <strong>${esc(a.name)}</strong>
-                  <span class="msg-attachment-size">${esc(a.size || '')}</span>
-                </span>
-              `).join('')}
-            </div>
-          ` : ''}
+          ${(selected.attachments || []).length ? renderAttachmentChipsHtml(selected.attachments) : ''}
           <div class="msg-receipt-bar">
             <span><strong>Lu par :</strong> ${esc((selected.readByNames && selected.readByNames.length ? selected.readByNames : [selected.from]).join(', '))}</span>
             <select class="msg-status-select no-print" onchange="setMsgStatus(${selected.id}, this.value)" aria-label="Statut de suivi">
@@ -2945,6 +3166,7 @@ function viewMessages() {
                 <span class="list-meta tabular">${esc(formatDateFr(r.date))}</span>
               </div>
               <div class="msg-bubble-text">${esc(r.body)}</div>
+              ${(r.attachments || []).length ? `<div style="margin-top:8px;">${renderAttachmentChipsHtml(r.attachments)}</div>` : ''}
             </div>
           `).join('')}
         </div>
@@ -2954,8 +3176,15 @@ function viewMessages() {
             ${quickReplies.map(txt => `<button type="button" class="msg-quick-reply-btn" data-quick-reply="${esc(txt)}">${esc(txt)}</button>`).join('')}
           </div>
           <textarea name="body" id="reply-textarea" rows="3" placeholder="Répondre dans cette conversation..." required></textarea>
+          ${state.replyPendingFiles.length ? renderAttachmentChipsHtml(state.replyPendingFiles, { pendingKey: 'replyPendingFiles' }) : ''}
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span class="list-meta">La réponse est enregistrée dans l’historique du fil.</span>
+            <div class="file-picker-bar">
+              <label class="file-picker-label is-compact" for="reply-file-input">
+                <span>+ Joindre un fichier</span>
+              </label>
+              <input id="reply-file-input" class="file-picker-input" type="file" multiple accept="${ACCEPTED_FILE_EXTS}" />
+              <span class="file-picker-hint">Max 5 Mo · PDF, image, Office, TXT</span>
+            </div>
             <button type="submit" class="btn">Envoyer la réponse</button>
           </div>
         </form>
@@ -3161,14 +3390,82 @@ function viewAssignments() {
   };
 
   const renderAttachment = a => {
-    const href = safeHref(a.attachmentUrl);
-    if (href) {
-      return `<a class="assignment-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">↗ ${esc(a.attachmentName || 'Lien de référence')}</a>`;
+    const parts = [];
+    if (a.attachmentFileId) {
+      parts.push(renderAttachmentChipsHtml([{
+        fileId: a.attachmentFileId,
+        name: a.attachmentName || 'Document joint',
+        size: a.attachmentSize || '',
+        mimeType: a.attachmentMime || ''
+      }]));
+    } else if (a.attachmentName) {
+      const href = safeHref(a.attachmentUrl);
+      parts.push(href
+        ? `<a class="assignment-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">↗ ${esc(a.attachmentName)}</a>`
+        : `<span class="list-meta">${esc(a.attachmentName)}</span>`);
     }
-    if (a.attachmentName) {
-      return `<span class="list-meta">📎 ${esc(a.attachmentName)}</span>`;
+    return parts.join('');
+  };
+
+  const renderSubmissionBlock = a => {
+    if (canManageSchool) {
+      const subs = Array.isArray(a.submissions) ? a.submissions : [];
+      if (!a.isSchool) return '';
+      if (!subs.length) {
+        return '<div class="list-meta" style="margin-top:6px;">Aucune remise de fichier reçue pour le moment.</div>';
+      }
+      return `
+        <details class="submission-staff-details">
+          <summary>Remises élèves (${subs.length}) — voir et télécharger</summary>
+          <div class="submission-staff-list">
+            ${subs.map(s => `
+              <div class="submission-staff-item">
+                <div>
+                  <strong>${esc(s.studentName || s.userId)}</strong>
+                  <span class="list-meta"> · ${esc(formatDateFr(s.submittedAt))}</span>
+                </div>
+                ${renderAttachmentChipsHtml([{
+                  fileId: s.fileId,
+                  name: s.fileName || 'Travail remis',
+                  size: s.size || '',
+                  mimeType: s.mimeType || ''
+                }])}
+              </div>
+            `).join('')}
+          </div>
+        </details>
+      `;
     }
-    return '';
+    const mine = a.mySubmission || null;
+    if (!mine) {
+      return `
+        <div class="submission-panel">
+          <div class="submission-row">
+            <span class="list-meta">Remettre mon travail (PDF, image, Office — max 5 Mo)</span>
+            <label class="file-picker-label is-compact" for="submit-assign-${a.id}">+ Déposer un fichier</label>
+            <input id="submit-assign-${a.id}" class="file-picker-input" type="file" data-submit-assign="${a.id}" accept="${ACCEPTED_FILE_EXTS}" />
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="submission-panel">
+        <div class="submission-row">
+          <span class="status-text status-ok">Travail remis le ${esc(formatDateFr(mine.submittedAt))}</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <label class="file-picker-label is-compact" for="submit-assign-${a.id}">Remplacer</label>
+            <input id="submit-assign-${a.id}" class="file-picker-input" type="file" data-submit-assign="${a.id}" accept="${ACCEPTED_FILE_EXTS}" />
+            <button type="button" class="btn-ghost btn-danger-text" data-rm-submission="${a.id}">Retirer</button>
+          </div>
+        </div>
+        ${renderAttachmentChipsHtml([{
+          fileId: mine.fileId,
+          name: mine.fileName || 'Travail remis',
+          size: mine.size || '',
+          mimeType: mine.mimeType || ''
+        }])}
+      </div>
+    `;
   };
 
   const listHtml = `
@@ -3193,6 +3490,7 @@ function viewAssignments() {
                   <div class="assignment-tag-row">${renderTags(a)}</div>
                   ${a.details ? `<div class="list-meta" style="margin-top:6px;">${esc(a.details)}</div>` : ''}
                   ${renderAttachment(a) ? `<div style="margin-top:5px;">${renderAttachment(a)}</div>` : ''}
+                  ${renderSubmissionBlock(a)}
                 </td>
                 <td>${esc(a.subject)}</td>
                 <td class="tabular">
@@ -3238,7 +3536,8 @@ function viewAssignments() {
                 <div class="assignment-tag-row" style="margin-bottom:8px;">${renderTags(a)}</div>
                 ${a.details ? `<div class="list-meta" style="margin-bottom:8px;">${esc(a.details)}</div>` : ''}
                 ${renderAttachment(a) ? `<div style="margin-bottom:8px;">${renderAttachment(a)}</div>` : ''}
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                ${renderSubmissionBlock(a)}
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px;">
                   <select onchange="updateTask(${a.id}, this.value)" style="width:auto; padding:4px 6px; font-size:12px;">
                     <option value="todo" ${a.status === 'todo' ? 'selected' : ''}>À faire</option>
                     <option value="in_progress" ${a.status === 'in_progress' ? 'selected' : ''}>En cours</option>
@@ -3416,10 +3715,28 @@ function viewAssignmentForm() {
 
           <section class="assignment-section">
             <div class="assignment-section-head">
-              <h3>Ressource ou lien de référence</h3>
-              <span class="list-meta">Optionnel · http:// ou https:// uniquement</span>
+              <h3>Fichier joint ou lien de référence</h3>
+              <span class="list-meta">Optionnel · PDF, image, Office, TXT (max 5 Mo)</span>
             </div>
             <div class="assignment-section-body">
+              ${(() => {
+                const activeFile = state.assignPendingFile !== undefined
+                  ? state.assignPendingFile
+                  : (existing && existing.attachmentFileId ? {
+                      fileId: existing.attachmentFileId,
+                      name: existing.attachmentName || 'Document joint',
+                      size: existing.attachmentSize || '',
+                      mimeType: existing.attachmentMime || ''
+                    } : null);
+                return `
+                  <div class="file-picker-bar">
+                    <label class="file-picker-label" for="assign-file-input">+ Joindre un vrai fichier</label>
+                    <input id="assign-file-input" class="file-picker-input" type="file" accept="${ACCEPTED_FILE_EXTS}" />
+                    ${activeFile ? '<button type="button" class="btn-ghost btn-danger-text" data-clear-assign-file="1">Retirer le fichier</button>' : '<span class="file-picker-hint">Ex. consignes en PDF ou grille de correction</span>'}
+                  </div>
+                  ${activeFile ? renderAttachmentChipsHtml([activeFile]) : ''}
+                `;
+              })()}
               <div class="assignment-grid-2">
                 <div class="field">
                   <label>Nom du document ou lien</label>
@@ -3551,10 +3868,16 @@ function viewResources() {
             <input name="size" placeholder="Taille / Durée (ex. 1.2 Mo)" />
             <input name="url" type="url" placeholder="Lien https://... (optionnel)" />
           </div>
-          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
             <input name="description" placeholder="Courte description du contenu (optionnel)" style="flex:1; min-width:220px;" />
+            <div class="file-picker-bar">
+              <label class="file-picker-label" for="res-file-input">+ Joindre un fichier réel</label>
+              <input id="res-file-input" class="file-picker-input" type="file" accept="${ACCEPTED_FILE_EXTS}" />
+              ${state.resPendingFile ? '<button type="button" class="btn-ghost btn-danger-text" data-clear-res-file="1">Retirer</button>' : ''}
+            </div>
             <button type="submit" class="btn">Publier</button>
           </div>
+          ${state.resPendingFile ? renderAttachmentChipsHtml([state.resPendingFile]) : ''}
         </form>
       </div>
     ` : ''}
@@ -3602,6 +3925,19 @@ function viewResources() {
                           <input name="url" type="url" value="${esc(r.url || '')}" placeholder="https://..." />
                         </div>
                         <input name="description" value="${esc(r.description || '')}" placeholder="Description" />
+                        ${(() => {
+                          const editFile = state.resEditPendingFile !== undefined
+                            ? state.resEditPendingFile
+                            : (r.fileId ? { fileId: r.fileId, name: r.fileName || r.title, size: r.size || '', mimeType: r.fileMime || '' } : null);
+                          return `
+                            <div class="file-picker-bar">
+                              <label class="file-picker-label is-compact" for="res-edit-file-input">${editFile ? 'Remplacer le fichier' : '+ Joindre un fichier'}</label>
+                              <input id="res-edit-file-input" class="file-picker-input" type="file" accept="${ACCEPTED_FILE_EXTS}" />
+                              ${editFile ? '<button type="button" class="btn-ghost btn-danger-text" data-clear-res-edit-file="1">Retirer</button>' : ''}
+                            </div>
+                            ${editFile ? renderAttachmentChipsHtml([editFile]) : ''}
+                          `;
+                        })()}
                         <div style="display:flex; gap:8px;">
                           <button type="submit" class="btn">Enregistrer</button>
                           <button type="button" class="btn btn-outline" onclick="cancelEditResource()">Annuler</button>
@@ -3617,6 +3953,7 @@ function viewResources() {
                   <td>
                     <div class="list-title">${href ? `<a class="assignment-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} ↗</a>` : esc(r.title)}</div>
                     ${r.description ? `<div class="list-meta">${esc(r.description)}</div>` : ''}
+                    ${r.fileId ? renderAttachmentChipsHtml([{ fileId: r.fileId, name: r.fileName || r.title, size: r.size || '', mimeType: r.fileMime || '' }]) : ''}
                   </td>
                   <td>
                     <div>${esc(r.subject)}</div>
@@ -4142,6 +4479,12 @@ function viewAnnouncements() {
             </select>
           </div>
           <textarea name="body" rows="3" placeholder="Contenu du communiqué..." required></textarea>
+          <div class="file-picker-bar">
+            <label class="file-picker-label" for="ann-file-input">+ Joindre des fichiers (PDF, images, Office…)</label>
+            <input id="ann-file-input" class="file-picker-input" type="file" multiple accept="${ACCEPTED_FILE_EXTS}" />
+            <span class="file-picker-hint">Max 5 Mo par fichier · Téléchargeables par toute l’école</span>
+          </div>
+          ${state.annPendingFiles.length ? renderAttachmentChipsHtml(state.annPendingFiles, { pendingKey: 'annPendingFiles' }) : ''}
           <button type="submit" class="btn" style="align-self:flex-start;">Publier le communiqué</button>
         </form>
       </div>
@@ -4173,6 +4516,19 @@ function viewAnnouncements() {
               </select>
             </div>
             <textarea name="body" rows="3" required>${esc(a.body)}</textarea>
+            ${(() => {
+              const keptIds = Array.isArray(state.annEditKeepIds) ? state.annEditKeepIds : (a.attachments || []).map(x => Number(x.fileId));
+              const kept = (a.attachments || []).filter(x => keptIds.includes(Number(x.fileId)));
+              return `
+                <div class="file-picker-bar">
+                  <label class="file-picker-label is-compact" for="ann-edit-file-input">+ Ajouter des fichiers</label>
+                  <input id="ann-edit-file-input" class="file-picker-input" type="file" multiple accept="${ACCEPTED_FILE_EXTS}" />
+                  <span class="file-picker-hint">Max 5 Mo par fichier</span>
+                </div>
+                ${kept.length ? renderAttachmentChipsHtml(kept, { keepBucket: true }) : ''}
+                ${state.annEditPendingFiles.length ? renderAttachmentChipsHtml(state.annEditPendingFiles, { pendingKey: 'annEditPendingFiles' }) : ''}
+              `;
+            })()}
             <div style="display:flex; gap:8px;">
               <button type="submit" class="btn">Enregistrer</button>
               <button type="button" class="btn btn-outline" onclick="cancelEditAnn()">Annuler</button>
@@ -4200,6 +4556,12 @@ function viewAnnouncements() {
           <div class="panel-body">
             <p style="font-size:13.5px; color:var(--ink-soft); margin-bottom:8px; line-height:1.6;">${esc(a.body)}</p>
             <div class="list-meta">Publié par ${esc(a.author)}</div>
+            ${(a.attachments || []).length ? `
+              <div class="ann-attachments">
+                <div class="ann-attachments-title">Pièces jointes (${a.attachments.length})</div>
+                ${renderAttachmentChipsHtml(a.attachments)}
+              </div>
+            ` : ''}
           </div>
         </article>
       `).join('') || '<div class="panel"><div class="empty">Aucun communiqué dans cette catégorie.</div></div>'}
@@ -4568,6 +4930,122 @@ function bindForms() {
     formEl.addEventListener('change', capture);
   });
 
+  // Listeners des sélecteurs de fichiers réels
+  const wireMultiInput = (id, stateKey) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('change', async () => {
+      try {
+        await handleBatchFileUpload(el.files, meta => { state[stateKey].push(meta); });
+      } catch (err) {
+        toast(err.message || 'Téléversement refusé', true);
+      } finally {
+        el.value = '';
+      }
+    });
+  };
+  wireMultiInput('ann-file-input', 'annPendingFiles');
+  wireMultiInput('ann-edit-file-input', 'annEditPendingFiles');
+  wireMultiInput('msg-file-input', 'msgPendingFiles');
+  wireMultiInput('reply-file-input', 'replyPendingFiles');
+
+  const resFileInput = document.getElementById('res-file-input');
+  if (resFileInput) {
+    resFileInput.addEventListener('change', async () => {
+      const f = resFileInput.files && resFileInput.files[0];
+      if (!f) return;
+      try {
+        let meta = null;
+        await withLoader('Téléversement de la ressource…', 'École HA · Stockage sécurisé', async () => {
+          meta = await uploadRealFile(f);
+        }, 180);
+        state.resPendingFile = meta;
+        const form = document.getElementById('resource-form');
+        if (form && meta) {
+          if (form.title && !form.title.value.trim()) form.title.value = meta.name.replace(/\.[^.]+$/, '');
+          if (form.size && !form.size.value.trim()) form.size.value = meta.size || '';
+          saveFormDraft(form);
+        }
+        toast('Fichier prêt à publier');
+        render();
+      } catch (err) {
+        toast(err.message || 'Téléversement refusé', true);
+      } finally {
+        resFileInput.value = '';
+      }
+    });
+  }
+
+  const resEditFileInput = document.getElementById('res-edit-file-input');
+  if (resEditFileInput) {
+    resEditFileInput.addEventListener('change', async () => {
+      const f = resEditFileInput.files && resEditFileInput.files[0];
+      if (!f) return;
+      try {
+        let meta = null;
+        await withLoader('Téléversement du fichier…', 'École HA · Stockage sécurisé', async () => {
+          meta = await uploadRealFile(f);
+        }, 180);
+        state.resEditPendingFile = meta;
+        toast('Nouveau fichier prêt à enregistrer');
+        render();
+      } catch (err) {
+        toast(err.message || 'Téléversement refusé', true);
+      } finally {
+        resEditFileInput.value = '';
+      }
+    });
+  }
+
+  const assignFileInput = document.getElementById('assign-file-input');
+  if (assignFileInput) {
+    assignFileInput.addEventListener('change', async () => {
+      const f = assignFileInput.files && assignFileInput.files[0];
+      if (!f) return;
+      try {
+        let meta = null;
+        await withLoader('Téléversement du document…', 'École HA · Devoirs & Travaux', async () => {
+          meta = await uploadRealFile(f);
+        }, 180);
+        state.assignPendingFile = meta;
+        const form = document.getElementById('assignment-form');
+        if (form && meta && form.attachmentName && !form.attachmentName.value.trim()) {
+          form.attachmentName.value = meta.name;
+          saveFormDraft(form);
+        }
+        toast('Document joint au devoir');
+        render();
+      } catch (err) {
+        toast(err.message || 'Téléversement refusé', true);
+      } finally {
+        assignFileInput.value = '';
+      }
+    });
+  }
+
+  document.querySelectorAll('input[data-submit-assign]').forEach(el => {
+    el.addEventListener('change', async () => {
+      const assignId = Number(el.dataset.submitAssign);
+      const f = el.files && el.files[0];
+      if (!f || !assignId) return;
+      try {
+        await withLoader('Remise du travail en cours…', 'École HA · Dépôt sécurisé', async () => {
+          const meta = await uploadRealFile(f);
+          await api(`/api/assignments/${assignId}/submission`, {
+            method: 'POST',
+            body: JSON.stringify({ fileId: meta.fileId })
+          });
+          await loadData();
+        }, 250);
+        toast('Votre fichier a bien été remis');
+      } catch (err) {
+        toast(err.message || 'Impossible de remettre le fichier', true);
+      } finally {
+        el.value = '';
+      }
+    });
+  });
+
   const resetAssignBtn = document.getElementById('reset-assignment-draft-btn');
   if (resetAssignBtn) {
     resetAssignBtn.addEventListener('click', () => {
@@ -4601,6 +5079,12 @@ function bindForms() {
       attachmentName: raw.attachmentName || '',
       attachmentUrl: raw.attachmentUrl || ''
     };
+    if (state.assignPendingFile === null) {
+      payload.attachmentFileId = null;
+    } else if (state.assignPendingFile && state.assignPendingFile.fileId) {
+      payload.attachmentFileId = state.assignPendingFile.fileId;
+      if (!payload.attachmentName) payload.attachmentName = state.assignPendingFile.name;
+    }
     await withLoader(
       editId ? 'Enregistrement du devoir…' : 'Publication du devoir…',
       'École HA · Mise à jour des travaux',
@@ -4611,6 +5095,7 @@ function bindForms() {
           await api('/api/assignments', { method: 'POST', body: JSON.stringify(payload) });
         }
         clearFormDraft(draftKey);
+        state.assignPendingFile = undefined;
         state.assignmentFormId = null;
         state.view = 'assignments';
         await loadData();
@@ -4631,12 +5116,7 @@ function bindForms() {
 
   bind('msg-form', async f => {
     const raw = Object.fromEntries(new FormData(f));
-    const attachments = [];
-    if (raw.attachmentName && String(raw.attachmentName).trim()) {
-      const name = String(raw.attachmentName).trim();
-      const ext = name.includes('.') ? name.split('.').pop().toUpperCase().slice(0, 6) : 'DOC';
-      attachments.push({ name, size: String(raw.attachmentSize || '').trim() || 'Document', kind: ext });
-    }
+    const fileIds = state.msgPendingFiles.map(x => Number(x.fileId)).filter(Boolean);
     await withLoader('Envoi du message…', 'École HA · Messagerie scolaire', async () => {
       const created = await api('/api/messages', {
         method: 'POST',
@@ -4647,10 +5127,11 @@ function bindForms() {
           subject: raw.subject,
           referenceLabel: raw.referenceLabel,
           body: raw.body,
-          attachments
+          fileIds
         })
       });
       clearFormDraft(formDraftKey(f));
+      state.msgPendingFiles = [];
       state.showNewMsgForm = false;
       state.composeToId = null;
       state.msgFolder = 'sent';
@@ -4662,10 +5143,15 @@ function bindForms() {
 
   bind('reply-form', async f => {
     const msgId = Number(f.dataset.msgId);
-    const body = Object.fromEntries(new FormData(f));
+    const raw = Object.fromEntries(new FormData(f));
+    const fileIds = state.replyPendingFiles.map(x => Number(x.fileId)).filter(Boolean);
     await withLoader('Envoi de la réponse…', 'École HA · Messagerie scolaire', async () => {
-      await api(`/api/messages/${msgId}/reply`, { method: 'POST', body: JSON.stringify(body) });
+      await api(`/api/messages/${msgId}/reply`, {
+        method: 'POST',
+        body: JSON.stringify({ body: raw.body, fileIds })
+      });
       clearFormDraft(formDraftKey(f));
+      state.replyPendingFiles = [];
       await loadData();
     });
     toast('Réponse envoyée');
@@ -4681,18 +5167,27 @@ function bindForms() {
   });
 
   bind('resource-form', async f => {
+    const payload = Object.fromEntries(new FormData(f));
+    if (state.resPendingFile && state.resPendingFile.fileId) {
+      payload.fileId = state.resPendingFile.fileId;
+      if (!payload.size) payload.size = state.resPendingFile.size || '';
+    }
     await withLoader('Publication de la ressource…', 'École HA · Contenus de cours', async () => {
-      await api('/api/resources', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+      await api('/api/resources', { method: 'POST', body: JSON.stringify(payload) });
       clearFormDraft(formDraftKey(f));
+      state.resPendingFile = null;
       await loadData();
     });
     toast('Ressource publiée');
   });
 
   bind('announcement-form', async f => {
+    const payload = Object.fromEntries(new FormData(f));
+    payload.fileIds = state.annPendingFiles.map(x => Number(x.fileId)).filter(Boolean);
     await withLoader('Publication du communiqué…', 'École HA · Vie scolaire', async () => {
-      await api('/api/announcements', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+      await api('/api/announcements', { method: 'POST', body: JSON.stringify(payload) });
       clearFormDraft(formDraftKey(f));
+      state.annPendingFiles = [];
       await loadData();
     });
     toast('Communiqué publié');
@@ -5351,9 +5846,16 @@ function bindForms() {
   bind('resource-edit-form', async f => {
     const id = Number(f.dataset.resId);
     const payload = Object.fromEntries(new FormData(f));
+    if (state.resEditPendingFile === null) {
+      payload.fileId = null;
+    } else if (state.resEditPendingFile && state.resEditPendingFile.fileId) {
+      payload.fileId = state.resEditPendingFile.fileId;
+      if (!payload.size) payload.size = state.resEditPendingFile.size || '';
+    }
     await withLoader('Mise à jour de la ressource…', 'École HA · Contenus de cours', async () => {
       await api(`/api/resources/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
       state.editingResourceId = null;
+      state.resEditPendingFile = undefined;
       await loadData();
     });
     toast('Ressource mise à jour');
@@ -5373,9 +5875,16 @@ function bindForms() {
   bind('ann-edit-form', async f => {
     const id = Number(f.dataset.annId);
     const payload = Object.fromEntries(new FormData(f));
+    const existing = (state.data.announcements || []).find(x => x.id === id);
+    payload.keepFileIds = Array.isArray(state.annEditKeepIds)
+      ? state.annEditKeepIds
+      : ((existing && existing.attachments) || []).map(x => Number(x.fileId)).filter(Boolean);
+    payload.fileIds = state.annEditPendingFiles.map(x => Number(x.fileId)).filter(Boolean);
     await withLoader('Mise à jour du communiqué…', 'École HA · Vie scolaire', async () => {
       await api(`/api/announcements/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
       state.editingAnnId = null;
+      state.annEditKeepIds = null;
+      state.annEditPendingFiles = [];
       await loadData();
     });
     toast('Communiqué mis à jour');
@@ -5585,6 +6094,7 @@ window.goBack = () => {
 
 window.openAssignmentForm = (id = null) => {
   pushHistory();
+  state.assignPendingFile = undefined;
   state.assignmentFormId = id ? Number(id) : null;
   state.view = 'assignment-form';
   document.getElementById('director-student-picker').hidden = true;
@@ -5627,12 +6137,14 @@ window.openCompose = () => {
 window.cancelCompose = () => {
   state.showNewMsgForm = false;
   state.composeToId = null;
+  state.msgPendingFiles = [];
   render();
 };
 
 window.selectMessage = async id => {
   state.showNewMsgForm = false;
   state.selectedMsgId = id;
+  state.replyPendingFiles = [];
   const msg = (state.data.messages || []).find(m => m.id === id);
   if (msg && msg.unread) {
     try {
@@ -5951,12 +6463,23 @@ window.deleteScheduleSlot = async id => {
   } catch (err) { toast(err.message || 'Erreur', true); }
 };
 
-window.startEditResource = id => { state.editingResourceId = id; render(); };
-window.cancelEditResource = () => { state.editingResourceId = null; render(); };
+window.startEditResource = id => { state.editingResourceId = id; state.resEditPendingFile = undefined; render(); };
+window.cancelEditResource = () => { state.editingResourceId = null; state.resEditPendingFile = undefined; render(); };
 window.startEditNote = id => { state.editingNoteId = id; render(); };
 window.cancelEditNote = () => { state.editingNoteId = null; render(); };
-window.startEditAnn = id => { state.editingAnnId = id; render(); };
-window.cancelEditAnn = () => { state.editingAnnId = null; render(); };
+window.startEditAnn = id => {
+  state.editingAnnId = id;
+  const item = (state.data.announcements || []).find(a => a.id === id);
+  state.annEditKeepIds = item ? (item.attachments || []).map(x => Number(x.fileId)).filter(Boolean) : [];
+  state.annEditPendingFiles = [];
+  render();
+};
+window.cancelEditAnn = () => {
+  state.editingAnnId = null;
+  state.annEditKeepIds = null;
+  state.annEditPendingFiles = [];
+  render();
+};
 
 function openPasswordModal(target) {
   state.pwModalTarget = target;
@@ -6330,6 +6853,7 @@ document.getElementById('logout-btn').addEventListener('click', async () => {
     state.qaSubjectFilter = 'all';
     state.qaStatusFilter = 'all';
     state.answeringQuestionId = null;
+    resetPendingUploads();
     showAuthScreen();
   }, 750);
 });
@@ -6389,4 +6913,135 @@ document.getElementById('global-student-select').addEventListener('change', e =>
   render();
 });
 
-showAuthScreen();
+const filePreviewClose = document.getElementById('file-preview-close');
+if (filePreviewClose) filePreviewClose.addEventListener('click', closeFilePreviewModal);
+const filePreviewDownload = document.getElementById('file-preview-download');
+if (filePreviewDownload) {
+  filePreviewDownload.addEventListener('click', () => {
+    if (state.previewFileMeta) {
+      downloadRealFile(state.previewFileMeta.fileId, state.previewFileMeta.fileName);
+    }
+  });
+}
+const filePreviewModal = document.getElementById('file-preview-modal');
+if (filePreviewModal) {
+  filePreviewModal.addEventListener('click', e => {
+    if (e.target.id === 'file-preview-modal') closeFilePreviewModal();
+  });
+}
+
+document.addEventListener('click', async e => {
+  const dlBtn = e.target.closest('[data-file-dl]');
+  if (dlBtn) {
+    e.preventDefault();
+    downloadRealFile(Number(dlBtn.dataset.fileDl), dlBtn.dataset.fileName || 'document');
+    return;
+  }
+  const pvBtn = e.target.closest('[data-file-preview]');
+  if (pvBtn) {
+    e.preventDefault();
+    previewRealFile(
+      Number(pvBtn.dataset.filePreview),
+      pvBtn.dataset.fileName || 'document',
+      pvBtn.dataset.fileMime || '',
+      pvBtn.dataset.fileSize || ''
+    );
+    return;
+  }
+  const rmPendingBtn = e.target.closest('[data-rm-pending]');
+  if (rmPendingBtn) {
+    const key = rmPendingBtn.dataset.rmPending;
+    const idx = Number(rmPendingBtn.dataset.rmIdx);
+    const arr = Array.isArray(state[key]) ? state[key] : null;
+    if (arr && Number.isInteger(idx) && arr[idx]) {
+      const removed = arr.splice(idx, 1)[0];
+      if (removed && removed.fileId) {
+        api(`/api/files/${Number(removed.fileId)}`, { method: 'DELETE' }).catch(() => {});
+      }
+      render();
+    }
+    return;
+  }
+  const rmAnnKeepBtn = e.target.closest('[data-rm-ann-keep]');
+  if (rmAnnKeepBtn) {
+    const fid = Number(rmAnnKeepBtn.dataset.rmAnnKeep);
+    if (Array.isArray(state.annEditKeepIds)) {
+      state.annEditKeepIds = state.annEditKeepIds.filter(x => x !== fid);
+      render();
+    }
+    return;
+  }
+  const clearAssignFileBtn = e.target.closest('[data-clear-assign-file]');
+  if (clearAssignFileBtn) {
+    if (state.assignPendingFile && state.assignPendingFile.fileId) {
+      api(`/api/files/${Number(state.assignPendingFile.fileId)}`, { method: 'DELETE' }).catch(() => {});
+    }
+    state.assignPendingFile = null;
+    render();
+    return;
+  }
+  const clearResFileBtn = e.target.closest('[data-clear-res-file]');
+  if (clearResFileBtn) {
+    if (state.resPendingFile && state.resPendingFile.fileId) {
+      api(`/api/files/${Number(state.resPendingFile.fileId)}`, { method: 'DELETE' }).catch(() => {});
+    }
+    state.resPendingFile = null;
+    render();
+    return;
+  }
+  const clearResEditFileBtn = e.target.closest('[data-clear-res-edit-file]');
+  if (clearResEditFileBtn) {
+    if (state.resEditPendingFile && state.resEditPendingFile.fileId) {
+      api(`/api/files/${Number(state.resEditPendingFile.fileId)}`, { method: 'DELETE' }).catch(() => {});
+    }
+    state.resEditPendingFile = null;
+    render();
+    return;
+  }
+  const rmSubBtn = e.target.closest('[data-rm-submission]');
+  if (rmSubBtn) {
+    const assignId = Number(rmSubBtn.dataset.rmSubmission);
+    try {
+      await withLoader('Suppression du fichier remis…', 'École HA · Devoirs & Travaux', async () => {
+        await api(`/api/assignments/${assignId}/submission`, { method: 'DELETE' });
+        await loadData();
+      }, 200);
+      toast('Fichier remis retiré');
+    } catch (err) {
+      toast(err.message || 'Erreur lors du retrait', true);
+    }
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const modal = document.getElementById('file-preview-modal');
+    if (modal && !modal.hidden) closeFilePreviewModal();
+  }
+});
+
+document.querySelectorAll('[data-open-portal]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    showAuthScreen();
+  });
+});
+
+const backToLandingBtn = document.getElementById('back-to-landing-btn');
+if (backToLandingBtn) {
+  backToLandingBtn.addEventListener('click', () => {
+    showLandingScreen();
+  });
+}
+
+document.querySelectorAll('#landing-screen a[href^="#"]').forEach(link => {
+  link.addEventListener('click', e => {
+    const id = link.getAttribute('href').slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+showLandingScreen();

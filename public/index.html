@@ -95,8 +95,277 @@
     </div>
   </div>
 
+  <!-- Page d’entrée publique (présentation du logiciel Plix) -->
+  <div id="landing-screen" class="landing-screen">
+    <header class="landing-header">
+      <div class="landing-header-inner">
+        <a href="#presentation" class="landing-brand">Plix</a>
+        <nav class="landing-nav" aria-label="Navigation principale">
+          <a href="#presentation">Présentation</a>
+          <a href="#fonctionnalites">Fonctionnalités</a>
+          <a href="#conformite">Conformité MEQ</a>
+          <a href="#espaces">Espaces</a>
+        </nav>
+        <button type="button" class="btn landing-cta-sm" data-open-portal>Connexion à mon portail</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero split 2 colonnes -->
+      <section id="presentation" class="landing-hero">
+        <div class="landing-container">
+          <div class="landing-hero-grid">
+            <div class="landing-hero-copy">
+              <p class="landing-kicker">École secondaire HA · Montréal · Année 2026–2027</p>
+              <h1 class="landing-h1">Toute la vie scolaire dans un seul portail clair et structuré</h1>
+              <p class="landing-lead">
+                Plix réunit le carnet de notes, les bulletins officiels conformes au ministère de l’Éducation du Québec, les devoirs avec remise de fichiers réels, la messagerie et le suivi d’assiduité pour la direction, les enseignants, les élèves et leurs parents.
+              </p>
+              <div class="landing-hero-actions">
+                <button type="button" class="btn btn-lg" data-open-portal>Connexion à mon portail</button>
+                <a href="#fonctionnalites" class="landing-text-link">Découvrir les fonctionnalités</a>
+              </div>
+            </div>
+
+            <div class="landing-hero-media">
+              <div class="landing-media-fallback" aria-hidden="true">
+                <span>Bibliothèque de l’École secondaire HA</span>
+              </div>
+              <img
+                src="/images/landing-campus-hero.jpg"
+                alt="Bibliothèque moderne et espaces d’étude de l’École secondaire HA à Montréal"
+                class="landing-hero-img"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+          </div>
+
+          <!-- Bande de repères sobres -->
+          <div class="landing-facts" aria-label="Repères du portail">
+            <div class="landing-fact">
+              <div class="landing-fact-value tabular">3 espaces</div>
+              <div class="landing-fact-label">Direction, enseignants et élèves réunis selon leurs droits d’accès</div>
+            </div>
+            <div class="landing-fact">
+              <div class="landing-fact-value tabular">20 / 20 / 60 %</div>
+              <div class="landing-fact-label">Pondération officielle MEQ avec seuil de réussite à 60 %</div>
+            </div>
+            <div class="landing-fact">
+              <div class="landing-fact-value tabular">Fichiers réels</div>
+              <div class="landing-fact-label">PDF, images et documents stockés, prévisualisés et téléchargeables</div>
+            </div>
+            <div class="landing-fact">
+              <div class="landing-fact-value tabular">Pointage clair</div>
+              <div class="landing-fact-label">Assiduité, bons points et comportements pondérés au dossier</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fonctionnalités — grille éditoriale asymétrique -->
+      <section id="fonctionnalites" class="landing-section landing-section-alt">
+        <div class="landing-container">
+          <div class="landing-section-head">
+            <p class="landing-kicker">Fonctionnalités essentielles</p>
+            <h2 class="landing-h2">Pensé pour le travail réel d’une école secondaire</h2>
+            <p class="landing-section-sub">
+              Chaque module est relié à une base de données centralisée. Ce qu’un enseignant publie ou corrige apparaît immédiatement dans le dossier de l’élève concerné.
+            </p>
+          </div>
+
+          <div class="landing-bento">
+            <article class="landing-bento-card is-wide">
+              <div class="landing-card-index tabular">01.</div>
+              <h3 class="landing-h3">Carnet de notes et bulletins officiels MEQ</h3>
+              <p class="landing-card-text">
+                Saisissez vos évaluations par matière en mode tableau ou fiche par test. Les moyennes pondérées par compétences, les mentions de la première communication et le bulletin imprimable officiel se calculent automatiquement.
+              </p>
+              <div class="landing-weight-preview" aria-label="Pondération des étapes">
+                <div class="landing-weight-row">
+                  <span>Première communication</span>
+                  <span class="tabular">Avant le 15 oct. · sans note</span>
+                </div>
+                <div class="landing-weight-bar" aria-hidden="true">
+                  <span class="seg-s1"></span>
+                  <span class="seg-s2"></span>
+                  <span class="seg-s3"></span>
+                </div>
+                <div class="landing-weight-scale tabular">
+                  <span>Étape 1 · 20 %</span>
+                  <span>Étape 2 · 20 %</span>
+                  <span>Étape 3 · 60 %</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="landing-bento-card">
+              <div class="landing-card-index tabular">02.</div>
+              <h3 class="landing-h3">Messagerie et communiqués avec pièces jointes</h3>
+              <p class="landing-card-text">
+                Joignez de vrais fichiers PDF, images ou documents bureautiques aux communiqués officiels, aux messages privés et aux réponses. Seuls les participants autorisés peuvent consulter les pièces privées.
+              </p>
+              <p class="landing-card-meta">Formats vérifiés · max 5 Mo · aperçu intégré</p>
+            </article>
+
+            <article class="landing-bento-card">
+              <div class="landing-card-index tabular">03.</div>
+              <h3 class="landing-h3">Devoirs, contenus de cours et remise en ligne</h3>
+              <p class="landing-card-text">
+                Créez vos devoirs depuis une page complète avec échéances, durée estimée et consignes. Les élèves suivent leur progression en liste ou en kanban et déposent directement leur fichier.
+              </p>
+              <p class="landing-card-meta">Remise individuelle · téléchargement réservé au personnel</p>
+            </article>
+
+            <article class="landing-bento-card is-wide">
+              <div class="landing-card-index tabular">04.</div>
+              <h3 class="landing-h3">Assiduité, pointage de conduite et questions de cours</h3>
+              <p class="landing-card-text">
+                Enregistrez absences, retards et mentions de comportement à partir d’un barème de bons et mauvais points entièrement configurable par la direction. L’onglet Questions & Remarques structure aussi les échanges pédagogiques publics ou confidentiels.
+              </p>
+              <div class="landing-inline-pairs">
+                <div>
+                  <div class="landing-pair-title">Points positifs</div>
+                  <div class="landing-pair-desc">Bon comportement · Assiduité · Attitude exemplaire</div>
+                </div>
+                <div>
+                  <div class="landing-pair-title">Points à corriger</div>
+                  <div class="landing-pair-desc">Bavardage · Flânage · Non-port de l’uniforme</div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conformité MEQ — section éditoriale avec photographie -->
+      <section id="conformite" class="landing-section">
+        <div class="landing-container">
+          <div class="landing-split">
+            <div class="landing-split-media">
+              <div class="landing-media-fallback" aria-hidden="true">
+                <span>Préparation des bulletins scolaires</span>
+              </div>
+              <img
+                src="/images/landing-meq-workspace.jpg"
+                alt="Bureau de travail scolaire avec bulletins officiels imprimés et cahier de suivi"
+                class="landing-split-img"
+                referrerpolicy="no-referrer"
+                onerror="this.style.display='none'"
+              />
+            </div>
+
+            <div class="landing-split-copy">
+              <p class="landing-kicker">Cadre québécois</p>
+              <h2 class="landing-h2">Structuré autour du calendrier officiel du MEQ</h2>
+              <p class="landing-section-sub">
+                Du code permanent au suivi de publication des bulletins, le portail accompagne les établissements secondaires à chaque étape de l’année scolaire.
+              </p>
+
+              <ol class="landing-milestone-list">
+                <li class="landing-milestone">
+                  <span class="landing-milestone-date tabular">Avant le 15 oct.</span>
+                  <div>
+                    <strong>Première communication écrite</strong>
+                    <p>Observations sur les apprentissages et le comportement, sans note chiffrée.</p>
+                  </div>
+                </li>
+                <li class="landing-milestone">
+                  <span class="landing-milestone-date tabular">20 nov. · 20 %</span>
+                  <div>
+                    <strong>Bulletin de l’étape 1</strong>
+                    <p>Résultats par compétence, commentaires et signature de la direction.</p>
+                  </div>
+                </li>
+                <li class="landing-milestone">
+                  <span class="landing-milestone-date tabular">15 mars · 20 %</span>
+                  <div>
+                    <strong>Bulletin de l’étape 2</strong>
+                    <p>Suivi intermédiaire, comparaison au groupe et accusé de réception parent.</p>
+                  </div>
+                </li>
+                <li class="landing-milestone">
+                  <span class="landing-milestone-date tabular">10 juil. · 60 %</span>
+                  <div>
+                    <strong>Bulletin final</strong>
+                    <p>Synthèse annuelle prête à imprimer avec les mentions officielles.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trois espaces adaptés -->
+      <section id="espaces" class="landing-section landing-section-alt">
+        <div class="landing-container">
+          <div class="landing-section-head">
+            <p class="landing-kicker">Accès par rôle</p>
+            <h2 class="landing-h2">Une interface ajustée à chaque membre de l’école</h2>
+          </div>
+
+          <div class="landing-roles">
+            <div class="landing-role-row">
+              <div class="landing-role-name">Direction</div>
+              <div class="landing-role-desc">
+                Gestion complète des élèves et enseignants, dossiers MEQ, validation et publication des bulletins, barème de comportement, horaire officiel et diffusion des communiqués avec pièces jointes.
+              </div>
+              <div class="landing-role-scope">Accès complet</div>
+            </div>
+            <div class="landing-role-row">
+              <div class="landing-role-name">Enseignants</div>
+              <div class="landing-role-desc">
+                Carnet de notes de leur matière, publication de devoirs et ressources PDF, téléchargement des travaux remis, saisie de l’assiduité et réponses aux questions de cours.
+              </div>
+              <div class="landing-role-scope">Par matière enseignée</div>
+            </div>
+            <div class="landing-role-row">
+              <div class="landing-role-name">Élèves et parents</div>
+              <div class="landing-role-desc">
+                Tableau de bord personnel, consultation du bulletin et des évaluations, remise de fichiers de devoirs, horaire, messagerie scolaire, communiqués téléchargeables et gestion du profil.
+              </div>
+              <div class="landing-role-scope">Dossier personnel</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appel à l'action final -->
+      <section class="landing-cta-section">
+        <div class="landing-container">
+          <div class="landing-cta-box">
+            <h2 class="landing-cta-title">Prêt à ouvrir votre espace Plix ?</h2>
+            <p class="landing-cta-sub">
+              Retrouvez vos classes, vos documents, vos bulletins et vos messages en quelques secondes.
+            </p>
+            <div class="landing-cta-actions">
+              <button type="button" class="btn btn-lg landing-cta-primary" data-open-portal>Connexion à mon portail</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="landing-footer">
+      <div class="landing-container landing-footer-inner">
+        <div class="landing-footer-brand">
+          <span class="landing-brand">Plix</span>
+          <span class="landing-footer-meta">École secondaire HA · Montréal · 2026–2027</span>
+        </div>
+        <div class="landing-footer-links">
+          <a href="#presentation">Présentation</a>
+          <a href="#fonctionnalites">Fonctionnalités</a>
+          <a href="#conformite">Conformité MEQ</a>
+          <a href="#espaces">Espaces</a>
+          <button type="button" class="landing-footer-btn" data-open-portal>Connexion</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
   <!-- Écran de connexion -->
-  <div id="auth-screen" class="auth-screen">
+  <div id="auth-screen" class="auth-screen" hidden>
     <div class="auth-visual">
       <div class="auth-visual-fallback" aria-hidden="true"></div>
       <img
@@ -120,6 +389,9 @@
 
     <div class="auth-panel">
       <div class="auth-card">
+        <div class="auth-top-return">
+          <button type="button" class="text-btn" id="back-to-landing-btn">← Retour à la présentation</button>
+        </div>
         <div class="auth-card-head">
           <div class="auth-mini-mascot" aria-hidden="true">
             <svg viewBox="0 0 64 64" width="44" height="44">
@@ -400,6 +672,24 @@
           <button type="submit" class="btn">Enregistrer le dossier</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modale aperçu sécurisé de fichier (PDF / image) -->
+  <div id="file-preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="file-preview-title" hidden>
+    <div class="modal-card file-preview-card">
+      <div class="modal-head file-preview-head">
+        <div style="min-width:0;">
+          <div class="eyebrow">Pièce jointe · Aperçu sécurisé</div>
+          <h2 id="file-preview-title" class="file-preview-title">Document</h2>
+          <div id="file-preview-meta" class="list-meta"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          <button type="button" class="btn" id="file-preview-download">Télécharger</button>
+          <button type="button" class="modal-close" id="file-preview-close" aria-label="Fermer">×</button>
+        </div>
+      </div>
+      <div id="file-preview-body" class="file-preview-body"></div>
     </div>
   </div>
 

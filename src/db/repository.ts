@@ -106,6 +106,7 @@ async function resetSerialSeq(tableName: string) {
     'behavior_rules',
     'student_grade_items',
     'student_subject_records',
+    'uploaded_files',
     'users',
   ]);
   if (!allowed.has(tableName)) return;
@@ -1111,6 +1112,10 @@ export async function loadAllPortalDataFromPg() {
         latePolicy: a.latePolicy || 'Accepté avec pénalité',
         attachmentName: a.attachmentName || '',
         attachmentUrl: a.attachmentUrl || '',
+        attachmentFileId: a.attachmentFileId || null,
+        attachmentSize: a.attachmentSize || '',
+        attachmentMime: a.attachmentMime || '',
+        submissionsByUser: a.submissionsByUser || {},
         details: a.details || '',
         isSchool: a.isSchool,
         ownerId: a.ownerId || null,
@@ -1149,6 +1154,9 @@ export async function loadAllPortalDataFromPg() {
         teacher: r.teacher,
         size: r.size || 'Document',
         description: r.description || '',
+        fileId: r.fileId || null,
+        fileName: r.fileName || '',
+        fileMime: r.fileMime || '',
       })),
       schedule: schedRows.map((s) => ({
         id: s.id,
@@ -1186,6 +1194,7 @@ export async function loadAllPortalDataFromPg() {
         title: a.title,
         body: a.body,
         priority: a.priority || 'Normale',
+        attachments: a.attachments || [],
       })),
       questions: questionRows.map((q) => ({
         id: q.id,
